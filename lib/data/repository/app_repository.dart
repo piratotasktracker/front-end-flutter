@@ -14,6 +14,8 @@ class AppRepository {
 
   bool isHasPermission({required String roleId, required PermissionEnum permission}){
     final RoleModel? role = roles?.firstWhere((i)=>i.id == roleId);
+    print(roleId);
+    print(roles);
 
     if (role == null) return false;
 

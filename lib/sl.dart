@@ -57,7 +57,8 @@ class DependencyInjectionManager {
 
     sl.registerLazySingleton<ProfileCubit>(
       () => ProfileCubit(
-        repository: sl<IProfileRepository>()
+        repository: sl<IProfileRepository>(),
+        appRepository: sl<AppRepository>()
       )
     );
 

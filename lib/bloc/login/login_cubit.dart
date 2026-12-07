@@ -28,10 +28,6 @@ class LoginCubit extends Cubit<ILoginState>{
     final result = await repository.login(email: email, password: password);
     if(result.$1!=null){
       prefs.setToken(result.$1!.token);
-      final roles = await repository.getRoles();
-      if(roles.$1!=null){
-        appRepository.setRoles(roles.$1!);
-      }
       emit(const LoginSuccessState());
     }else if(result.$2!=null){
       emit(LoginErrorState(error: result.$2!));

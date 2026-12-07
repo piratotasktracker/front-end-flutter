@@ -1,28 +1,24 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_gen/gen_l10n/app_localizations.dart';
+import 'package:front_end_flutter_tracker/localization/app_localizations.dart';
 
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_svg/svg.dart';
-import 'package:go_router/go_router.dart';
 
 import 'package:front_end_flutter_tracker/styles/colors.dart';
 import 'package:front_end_flutter_tracker/styles/typography.dart';
-import 'package:front_end_flutter_tracker/bloc/profile_cubit/profile_cubit.dart';
-import 'package:front_end_flutter_tracker/router.dart';
+import 'package:front_end_flutter_tracker/bloc/session/session_cubit.dart';
 import 'package:front_end_flutter_tracker/sl.dart';
-import 'package:front_end_flutter_tracker/util/shared_preferences_manager.dart';
 
 class ProfileWidget extends StatelessWidget {
   const ProfileWidget({super.key});
-  
+
   @override
   Widget build(BuildContext context) {
     return Padding(
       padding: const EdgeInsets.only(left: 16, right: 32),
-      child: BlocBuilder<ProfileCubit, IProfileState>(
-        bloc: context.read<ProfileCubit>(),
+      child: BlocBuilder<SessionCubit, SessionState>(
         builder: (context, state) {
-          if (state is ProfileLoadedState) {
+          if (state.user case final user?) {
             return _ExtendedPopupMenuButton(
               borderRadius: const BorderRadius.all(Radius.circular(12)),
               offset: const Offset(0, 30),
@@ -37,19 +33,17 @@ class ProfileWidget extends StatelessWidget {
                         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
                         child: InkWell(
                           borderRadius: const BorderRadius.all(Radius.circular(12)),
-                          onTap: (){
+                          onTap: () {
                             Navigator.of(context).pop();
                           },
                           child: SizedBox(
                             height: 32,
-                            child: Center(child: 
-                              Text(
-                                AppLocalizations.of(context)!.profile,
-                                style: AppTypography.bodyMedium(
-                                  color: DependencyInjectionManager.sl<IAppColorScheme>().mono001
-                                ),
-                              )
-                            ),
+                            child: Center(
+                                child: Text(
+                              AppLocalizations.of(context)!.profile,
+                              style: AppTypography.bodyMedium(
+                                  color: DependencyInjectionManager.sl<IAppColorScheme>().mono001),
+                            )),
                           ),
                         ),
                       ),
@@ -57,20 +51,18 @@ class ProfileWidget extends StatelessWidget {
                         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
                         child: InkWell(
                           borderRadius: const BorderRadius.all(Radius.circular(12)),
-                          onTap: (){
+                          onTap: () {
                             Navigator.of(context).pop();
                             showLogoutDialog(context);
                           },
                           child: SizedBox(
                             height: 32,
-                            child: Center(child: 
-                              Text(
-                                AppLocalizations.of(context)!.log_out,
-                                style: AppTypography.bodyMedium(
-                                  color: DependencyInjectionManager.sl<IAppColorScheme>().mono001
-                                ),
-                              )
-                            ),
+                            child: Center(
+                                child: Text(
+                              AppLocalizations.of(context)!.log_out,
+                              style: AppTypography.bodyMedium(
+                                  color: DependencyInjectionManager.sl<IAppColorScheme>().mono001),
+                            )),
                           ),
                         ),
                       ),
@@ -88,25 +80,26 @@ class ProfileWidget extends StatelessWidget {
                 child: Row(
                   children: [
                     Text(
-                      state.profile.fullName,
+                      user.fullName,
                       style: AppTypography.bodyMedium(),
                     ),
                     const SizedBox(width: 8),
                     SvgPicture.asset(
-                      'assets/svg/caret-down-fill.svg', 
-                      height: 16, 
+                      'assets/svg/caret-down-fill.svg',
+                      height: 16,
                       width: 16,
                     ),
                   ],
                 ),
               ),
             );
-          } else if (state is ProfileLoadingState) {
-            return const CircularProgressIndicator();
+          } else if (state.status == SessionStatus.loading) {
+            return const SizedBox.square(dimension: 24, child: CircularProgressIndicator(strokeWidth: 2));
           } else {
-            return SizedBox.square(
-              dimension: 32,
-              child: SvgPicture.asset('assets/svg/user-gear-fill.svg'),
+            return IconButton(
+              tooltip: AppLocalizations.of(context)!.retry,
+              onPressed: context.read<SessionCubit>().load,
+              icon: SvgPicture.asset('assets/svg/user-gear-fill.svg', height: 32, width: 32),
             );
           }
         },
@@ -114,7 +107,7 @@ class ProfileWidget extends StatelessWidget {
     );
   }
 
-  void showLogoutDialog(BuildContext context){
+  void showLogoutDialog(BuildContext context) {
     showDialog(
       context: context,
       builder: (context) => AlertDialog(
@@ -127,11 +120,12 @@ class ProfileWidget extends StatelessWidget {
           ),
           TextButton(
             onPressed: () {
-              DependencyInjectionManager.sl<SharedPreferencesManager>().removeToken();
-              context.goNamed(AppRoutes.login);
-              ScaffoldMessenger.of(context).showSnackBar(
-                SnackBar(content: Text(AppLocalizations.of(context)!.logged_out)),
-              );
+              final messenger = ScaffoldMessenger.of(context);
+              final message = AppLocalizations.of(context)!.logged_out;
+              Navigator.of(context).pop();
+              // The router sends signed-out users to the login screen.
+              context.read<SessionCubit>().signOut();
+              messenger.showSnackBar(SnackBar(content: Text(message)));
             },
             child: Text(AppLocalizations.of(context)!.log_out),
           ),

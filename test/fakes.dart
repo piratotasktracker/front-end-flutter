@@ -1,0 +1,95 @@
+import 'dart:async';
+
+import 'package:task_tracker_shared/task_tracker_shared.dart';
+
+import 'package:front_end_flutter_tracker/data/api_result.dart';
+import 'package:front_end_flutter_tracker/data/project_titles.dart';
+import 'package:front_end_flutter_tracker/data/repository/activity/activity_repository.dart';
+import 'package:front_end_flutter_tracker/data/repository/auth/auth_repository_interface.dart';
+import 'package:front_end_flutter_tracker/data/repository/dashboard/dashboard_repository_interface.dart';
+import 'package:front_end_flutter_tracker/data/repository/session/session_repository.dart';
+
+const admin = User(id: 'u1', email: 'admin@pirato.dev', fullName: 'Admin', roleId: 'r1');
+const adminRole = Role(id: 'r1', name: 'admin', isAdmin: true);
+const failure = ApiMessage(result: 'Boom', statusCode: 500);
+
+Project project(String id, {String? name}) =>
+    Project(id: id, name: name ?? 'Project $id', description: '', createdAt: '', updatedAt: '');
+
+Activity activity(String id, {String createdAt = '2026-12-07T10:00:00Z'}) => Activity(
+      id: id,
+      type: ActivityType.taskCreated,
+      projectId: 'p1',
+      createdAt: createdAt,
+      actor: admin,
+      details: const {'taskName': 'Task'},
+    );
+
+class FakeDashboardRepository implements IDashboardRepository {
+  FakeDashboardRepository({this.titles});
+
+  final ProjectTitles? titles;
+  List<Project> projects = [project('p1', name: 'Alpha')];
+  ApiMessage? error;
+  int projectCalls = 0;
+
+  /// When set, getProjects waits for it, so tests can observe in-flight state.
+  Completer<void>? gate;
+
+  @override
+  Future<ApiResult<List<Project>>> getProjects() async {
+    projectCalls++;
+    await gate?.future;
+    if (error case final error?) {
+      return ApiFailure(error);
+    }
+    titles?.rememberAll(projects);
+    return ApiSuccess(projects);
+  }
+
+  @override
+  Future<ApiResult<Project>> getProject(String id) async {
+    await null;
+    final found = projects.where((p) => p.id == id).firstOrNull;
+    if (found == null) {
+      return const ApiFailure(ApiMessage(result: 'Not found', statusCode: 404));
+    }
+    titles?.rememberAll([found]);
+    return ApiSuccess(found);
+  }
+
+  @override
+  Future<ApiResult<ApiMessage>> createProject(ProjectRequest request) async =>
+      const ApiSuccess(ApiMessage(result: 'Created', statusCode: 201));
+
+  @override
+  Future<ApiResult<List<Task>>> getMyTasks() async => const ApiSuccess([]);
+}
+
+class FakeActivityRepository implements IActivityRepository {
+  List<Activity> items = [];
+  final requests = <({String? projectId, String? before, int? limit})>[];
+
+  @override
+  Future<ApiResult<List<Activity>>> getActivity({String? projectId, String? before, int? limit}) async {
+    requests.add((projectId: projectId, before: before, limit: limit));
+    final start = before == null ? 0 : items.indexWhere((a) => a.id == before) + 1;
+    return ApiSuccess(items.skip(start).take(limit ?? 20).toList());
+  }
+}
+
+class FakeSessionRepository implements ISessionRepository {
+  ApiMessage? error;
+
+  @override
+  Future<ApiResult<User>> getProfile() async => error == null ? const ApiSuccess(admin) : ApiFailure(error!);
+
+  @override
+  Future<ApiResult<List<Role>>> getRoles() async => const ApiSuccess([adminRole]);
+}
+
+class FakeAuthRepository implements IAuthRepository {
+  @override
+  Future<ApiResult<TokenResponse>> login({required String email, required String password}) async =>
+      const ApiSuccess(TokenResponse(token: 'token'));
+}

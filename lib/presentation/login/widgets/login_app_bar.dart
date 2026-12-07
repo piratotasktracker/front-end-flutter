@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_gen/gen_l10n/app_localizations.dart';
+import 'package:front_end_flutter_tracker/localization/app_localizations.dart';
 
 import 'package:flutter_svg/svg.dart';
 
@@ -31,53 +31,42 @@ class LoginAppBar extends StatelessWidget implements PreferredSizeWidget {
       bottom: PreferredSize(
         preferredSize: const Size.fromHeight(1.0),
         child: Container(
-            color: DependencyInjectionManager.sl<IAppColorScheme>().mono0010,
-            height: 1,
+          color: DependencyInjectionManager.sl<IAppColorScheme>().mono0010,
+          height: 1,
         ),
       ),
       centerTitle: false,
       actions: [
         TextButton(
-          style: TextButton.styleFrom(
-            textStyle: AppTypography.labelMedium(color: DependencyInjectionManager.sl<IAppColorScheme>().mono0014)
-          ),
-          onPressed: (){}, 
-          child: Text(
-            AppLocalizations.of(context)!.about,
-          )
-        ),
+            style: TextButton.styleFrom(
+                textStyle: AppTypography.labelMedium(color: DependencyInjectionManager.sl<IAppColorScheme>().mono0014)),
+            onPressed: () {},
+            child: Text(
+              AppLocalizations.of(context)!.about,
+            )),
         TextButton(
-          style: TextButton.styleFrom(
-            textStyle: AppTypography.labelMedium(color: DependencyInjectionManager.sl<IAppColorScheme>().mono0014)
-          ),
-          onPressed: (){}, 
-          child: Text(
-            AppLocalizations.of(context)!.downloads
-          )
-        ),
+            style: TextButton.styleFrom(
+                textStyle: AppTypography.labelMedium(color: DependencyInjectionManager.sl<IAppColorScheme>().mono0014)),
+            onPressed: () {},
+            child: Text(AppLocalizations.of(context)!.downloads)),
         TextButton(
-          style: TextButton.styleFrom(
-            textStyle: AppTypography.labelMedium(color: DependencyInjectionManager.sl<IAppColorScheme>().mono0014)
-          ),
-          onPressed: (){}, 
-          child: Text(
-            AppLocalizations.of(context)!.recources,
-          )
-        ),
+            style: TextButton.styleFrom(
+                textStyle: AppTypography.labelMedium(color: DependencyInjectionManager.sl<IAppColorScheme>().mono0014)),
+            onPressed: () {},
+            child: Text(
+              AppLocalizations.of(context)!.recources,
+            )),
         TextButton(
-          style: TextButton.styleFrom(
-            textStyle: AppTypography.labelMedium(color: DependencyInjectionManager.sl<IAppColorScheme>().mono0014)
-          ),
-          onPressed: (){}, 
-          child: Text(
-            AppLocalizations.of(context)!.why_pirato,
-          )
-        ),
+            style: TextButton.styleFrom(
+                textStyle: AppTypography.labelMedium(color: DependencyInjectionManager.sl<IAppColorScheme>().mono0014)),
+            onPressed: () {},
+            child: Text(
+              AppLocalizations.of(context)!.why_pirato,
+            )),
       ],
     );
   }
 
   @override
   Size get preferredSize => const Size(double.infinity, 60);
-
 }

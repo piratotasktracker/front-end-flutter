@@ -1,26 +1,17 @@
 import 'package:flutter/material.dart';
 
 class TaskDataCell extends StatelessWidget {
+  const TaskDataCell({required this.data, required this.width, this.style, super.key});
 
   final String data;
   final double width;
-
-  const TaskDataCell({
-    required this.data,
-    required this.width,
-    super.key,
-  });
+  final TextStyle? style;
 
   @override
   Widget build(BuildContext context) {
     return SizedBox(
-      width: 178,
-      child: Text(
-        data,
-        overflow: TextOverflow.ellipsis,
-        maxLines: 1,
-      ),
+      width: width,
+      child: Text(data, style: style, overflow: TextOverflow.ellipsis, maxLines: 1),
     );
   }
-
 }

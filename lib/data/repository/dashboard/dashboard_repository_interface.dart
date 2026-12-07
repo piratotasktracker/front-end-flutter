@@ -1,14 +1,13 @@
-import 'package:front_end_flutter_tracker/data/rest_client.dart';
-import 'package:front_end_flutter_tracker/model/project_model.dart';
-import 'package:front_end_flutter_tracker/model/result_model.dart';
-import 'package:front_end_flutter_tracker/model/task_model.dart';
+import 'package:task_tracker_shared/task_tracker_shared.dart';
 
-abstract class IDashboardRepository {
-  Future<(List<ProjectModel>?, ErrorMessage?)> getProjects();
-  
-  Future<(List<TaskModel>?, ErrorMessage?)> getMyTasks();
+import 'package:front_end_flutter_tracker/data/api_result.dart';
 
-  final ApiClient apiClient;
+abstract interface class IDashboardRepository {
+  Future<ApiResult<List<Project>>> getProjects();
 
-  const IDashboardRepository({required this.apiClient});
+  Future<ApiResult<Project>> getProject(String id);
+
+  Future<ApiResult<ApiMessage>> createProject(ProjectRequest request);
+
+  Future<ApiResult<List<Task>>> getMyTasks();
 }

@@ -1,17 +1,10 @@
-import 'package:flutter/foundation.dart';
-import 'package:front_end_flutter_tracker/model/project_model.dart';
-import 'package:front_end_flutter_tracker/model/role_model.dart';
-import 'package:front_end_flutter_tracker/model/task_model.dart';
-
-import 'package:retrofit/retrofit.dart';
-import 'package:pretty_dio_logger/pretty_dio_logger.dart';
 import 'package:dio/dio.dart';
+import 'package:flutter/foundation.dart';
+import 'package:pretty_dio_logger/pretty_dio_logger.dart';
+import 'package:retrofit/retrofit.dart';
+import 'package:task_tracker_shared/task_tracker_shared.dart';
 
-import 'package:front_end_flutter_tracker/model/profile_model.dart';
-import 'package:front_end_flutter_tracker/sl.dart';
 import 'package:front_end_flutter_tracker/util/constants.dart';
-import 'package:front_end_flutter_tracker/model/token_model.dart';
-import 'package:front_end_flutter_tracker/util/shared_preferences_manager.dart';
 
 part 'rest_client.g.dart';
 
@@ -19,78 +12,72 @@ part 'rest_client.g.dart';
 abstract class ApiClient {
   factory ApiClient(Dio dio) => _ApiClient(dio);
 
-  @POST('/login')
-  Future<TokenModel> login({
-    @Field('email') required String email,
-    @Field('password') required String password,
+  @POST(ApiRoutes.login)
+  Future<TokenResponse> login(@Body() LoginRequest request);
+
+  @GET(ApiRoutes.me)
+  Future<User> getProfile();
+
+  @GET(ApiRoutes.roles)
+  Future<List<Role>> getRoles();
+
+  @GET(ApiRoutes.projects)
+  Future<List<Project>> getProjects();
+
+  @GET('/projects/{id}')
+  Future<Project> getProject(@Path('id') String id);
+
+  @POST(ApiRoutes.projects)
+  Future<ApiMessage> createProject(@Body() ProjectRequest request);
+
+  @GET(ApiRoutes.myTasks)
+  Future<List<Task>> getMyTasks();
+
+  @GET(ApiRoutes.activity)
+  Future<List<Activity>> getActivity({
+    @Query(ActivityQuery.limit) int? limit,
+    @Query(ActivityQuery.before) String? before,
   });
 
-  @GET('/me')
-  Future<ProfileModel> getProfile();
-
-  @GET('/projects')
-  Future<List<ProjectModel>> getProjects();
-
-  @GET('/tasks/me')
-  Future<List<TaskModel>> getMyTasks();
-
-  @GET('/roles')
-  Future<List<RoleModel>> getRoles();
- 
+  @GET('/projects/{id}/activity')
+  Future<List<Activity>> getProjectActivity(
+    @Path('id') String projectId, {
+    @Query(ActivityQuery.limit) int? limit,
+    @Query(ActivityQuery.before) String? before,
+  });
 }
 
-class RestClient {
-
-  const RestClient();
-
-  static ApiClient createClient(){
-    final Dio dio = Dio(
-      BaseOptions(
-        baseUrl: AppConstants.baseUrl,
-        receiveDataWhenStatusError: true,
-        connectTimeout: const Duration(seconds: 20),
-        receiveTimeout: const Duration(seconds: 20),
-      )
-    );
-    dio.interceptors.add(
-      PrettyDioLogger(
-        requestHeader: true,
-        requestBody: true,
-        responseBody: true,
-        responseHeader: false,
-        error: true,
-        compact: true,
-        maxWidth: 90,
-        enabled: kDebugMode,
-        filter: (options, args) {
-          if(options.path.contains('/posts')) {
-            return false;
-          }
-          return !args.isResponse || !args.hasUint8ListData;
+abstract final class RestClient {
+  /// [token] supplies the current access token; [onUnauthorized] runs when the
+  /// backend rejects it, except for the login request itself.
+  static ApiClient createClient({
+    required String? Function() token,
+    required void Function() onUnauthorized,
+  }) {
+    final dio = Dio(BaseOptions(
+      baseUrl: AppConstants.baseUrl,
+      receiveDataWhenStatusError: true,
+      connectTimeout: const Duration(seconds: 20),
+      receiveTimeout: const Duration(seconds: 20),
+    ));
+    dio.interceptors.add(InterceptorsWrapper(
+      onRequest: (options, handler) {
+        final value = token();
+        if (value != null) {
+          options.headers['Authorization'] = 'Bearer $value';
         }
-      )
-    );
-    dio.interceptors.add(
-      InterceptorsWrapper(
-        onRequest: (options, handler) async {
-          final token = DependencyInjectionManager.sl<SharedPreferencesManager>().getToken();
-          if (token != null) {
-            options.headers['Authorization'] = 'Bearer $token';
-          }
-          return handler.next(options);
-        },
-        onError: (error, handler) {
-          if (error.response?.statusCode == 401) {
-            //TODO: logout
-          }
-          return handler.next(error);
-        },
-        onResponse: (response, handler) {
-          return handler.next(response);
-        },
-      ),
-    );
+        handler.next(options);
+      },
+      onError: (error, handler) {
+        if (error.response?.statusCode == 401 && error.requestOptions.path != ApiRoutes.login) {
+          onUnauthorized();
+        }
+        handler.next(error);
+      },
+    ));
+    if (kDebugMode) {
+      dio.interceptors.add(PrettyDioLogger(requestBody: true, compact: true, maxWidth: 90));
+    }
     return ApiClient(dio);
   }
-  
 }

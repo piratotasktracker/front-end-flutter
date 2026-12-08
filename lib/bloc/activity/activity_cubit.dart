@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:bloc/bloc.dart';
 import 'package:equatable/equatable.dart';
 import 'package:task_tracker_shared/task_tracker_shared.dart';
@@ -29,13 +31,24 @@ class ActivityState extends Equatable {
 /// Activity feed, newest first, loaded a page at a time. [projectId] narrows
 /// it to one project.
 class ActivityCubit extends Cubit<ActivityState> {
-  ActivityCubit({required this.repository, this.projectId, this.pageSize = 20}) : super(const ActivityState());
+  /// Each event on [reloadOn] reloads the newest page.
+  ActivityCubit({required this.repository, this.projectId, this.pageSize = 20, Stream<Object?>? reloadOn})
+      : super(const ActivityState()) {
+    _reloads = reloadOn?.listen((_) => load());
+  }
 
   final IActivityRepository repository;
   final String? projectId;
   final int pageSize;
 
   Future<void>? _inFlight;
+  StreamSubscription<Object?>? _reloads;
+
+  @override
+  Future<void> close() async {
+    await _reloads?.cancel();
+    return super.close();
+  }
 
   /// Loads the newest page, keeping the current items visible meanwhile.
   Future<void> load() => _inFlight ??= _load().whenComplete(() => _inFlight = null);

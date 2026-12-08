@@ -5,6 +5,10 @@ import 'package:front_end_flutter_tracker/sl.dart';
 import 'package:front_end_flutter_tracker/styles/colors.dart';
 import 'package:front_end_flutter_tracker/styles/typography.dart';
 
+/// Statuses offered when creating or editing a task, from the design. The
+/// backend accepts any text.
+const taskStatuses = ['New', 'Analysis', 'In progress', 'Pending', 'Completed', 'Cancelled'];
+
 /// Status label of a task. The backend stores free text, so known statuses
 /// get the design's colors and anything else looks like "New".
 class TaskStatusChip extends StatelessWidget {

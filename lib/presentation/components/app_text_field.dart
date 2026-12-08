@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import 'package:front_end_flutter_tracker/presentation/components/app_field_chrome.dart';
 import 'package:front_end_flutter_tracker/presentation/components/app_icon.dart';
 import 'package:front_end_flutter_tracker/sl.dart';
 import 'package:front_end_flutter_tracker/styles/colors.dart';
-import 'package:front_end_flutter_tracker/styles/typography.dart';
 
 /// Label, a 44 px (or [dense] 32 px) field and a caption, as in the design's text field.
 ///
@@ -98,14 +98,7 @@ class _AppTextFieldState extends State<AppTextField> {
     // A read-only field with onTap is a picker and looks like an editable one.
     final picker = widget.readOnly && widget.onTap != null;
     final inactive = !widget.enabled || (widget.readOnly && !picker);
-    final textStyle = AppTypography.bodyMedium(color: widget.validated ? colors.system004 : colors.mono001)
-        .copyWith(fontWeight: FontWeight.w400, height: 20 / 14);
-    final captionStyle = AppTypography.bodyMedium(color: colors.mono008).copyWith(fontWeight: FontWeight.w400);
-
-    OutlineInputBorder border(Color color, [double width = 1]) => OutlineInputBorder(
-          borderRadius: const BorderRadius.all(Radius.circular(8)),
-          borderSide: BorderSide(color: color, width: width),
-        );
+    final textStyle = appFieldTextStyle(colors, validated: widget.validated);
 
     // FormField instead of TextFormField so the caption and the error sit
     // flush with the field, as in the design, rather than under its padding.
@@ -115,23 +108,11 @@ class _AppTextFieldState extends State<AppTextField> {
       enabled: widget.enabled,
       builder: (field) {
         final error = field.errorText ?? widget.errorText;
-        final caption = error ?? widget.caption;
         return Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           mainAxisSize: MainAxisSize.min,
           children: [
-            if (widget.label != null) ...[
-              Row(
-                children: [
-                  Flexible(child: Text(widget.label!, style: captionStyle)),
-                  if (widget.isRequired) ...[
-                    const SizedBox(width: 2),
-                    Semantics(label: '*', child: AppIcon('asterisk-fill', size: 8, color: colors.system001)),
-                  ],
-                ],
-              ),
-              const SizedBox(height: 8),
-            ],
+            if (widget.label != null) AppFieldLabel(widget.label!, colors: colors, isRequired: widget.isRequired),
             ListenableBuilder(
               listenable: _controller,
               builder: (context, _) {
@@ -160,25 +141,14 @@ class _AppTextFieldState extends State<AppTextField> {
                   cursorColor: colors.main002,
                   cursorWidth: 2,
                   cursorRadius: const Radius.circular(2),
-                  decoration: InputDecoration(
-                    isDense: true,
-                    hintText: widget.placeholder,
-                    hintStyle: textStyle.copyWith(color: colors.mono009),
-                    // Marks the error state for the borders; the text is drawn below.
-                    error: error == null ? null : const SizedBox.shrink(),
-                    contentPadding: widget.dense
-                        ? const EdgeInsets.symmetric(horizontal: 12, vertical: 6)
-                        : const EdgeInsets.all(12),
-                    filled: inactive,
-                    fillColor: colors.mono0012,
-                    border: border(widget.validated ? colors.system004 : colors.mono009),
-                    enabledBorder: border(widget.validated ? colors.system004 : colors.mono009),
-                    disabledBorder: border(colors.mono0012),
-                    focusedBorder: inactive ? border(colors.mono0012) : border(colors.main002, 1.66),
-                    errorBorder: border(colors.system001),
-                    focusedErrorBorder: border(colors.system001, 1.66),
-                    suffixIconConstraints: const BoxConstraints(minWidth: 32, minHeight: 20),
-                    suffixIcon: widget.suffix ??
+                  decoration: appFieldDecoration(
+                    colors,
+                    hasError: error != null,
+                    validated: widget.validated,
+                    inactive: inactive,
+                    dense: widget.dense,
+                    hint: widget.placeholder,
+                    suffix: widget.suffix ??
                         (showClear
                             ? Padding(
                                 padding: const EdgeInsets.only(right: 12),
@@ -203,10 +173,7 @@ class _AppTextFieldState extends State<AppTextField> {
                 );
               },
             ),
-            if (caption != null) ...[
-              const SizedBox(height: 8),
-              Text(caption, style: error != null ? captionStyle.copyWith(color: colors.system001) : captionStyle),
-            ],
+            AppFieldCaption(colors: colors, caption: widget.caption, error: error),
           ],
         );
       },

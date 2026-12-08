@@ -5,7 +5,9 @@ import 'package:front_end_flutter_tracker/localization/app_localizations.dart';
 import 'package:front_end_flutter_tracker/presentation/components/app_button.dart';
 import 'package:front_end_flutter_tracker/presentation/components/app_date_dialog.dart';
 import 'package:front_end_flutter_tracker/presentation/components/app_dialog.dart';
+import 'package:front_end_flutter_tracker/presentation/components/app_select.dart';
 import 'package:front_end_flutter_tracker/presentation/components/app_text_field.dart';
+import 'package:front_end_flutter_tracker/presentation/components/app_toast.dart';
 import 'package:front_end_flutter_tracker/sl.dart';
 import 'package:front_end_flutter_tracker/styles/colors.dart';
 
@@ -79,6 +81,66 @@ void main() {
       expect(find.text('Wrong'), findsOneWidget);
       expect(find.text('Hint'), findsNothing);
     });
+  });
+
+  group('AppSelect', () {
+    testWidgets('picks from the menu and clears its error once valid', (tester) async {
+      String? value;
+      final form = GlobalKey<FormState>();
+      await tester.pumpWidget(_app(StatefulBuilder(
+        builder: (context, setState) => SizedBox(
+          width: 320,
+          child: Form(
+            key: form,
+            child: AppSelect<String>(
+              label: 'Fruit',
+              placeholder: 'Pick one',
+              value: value,
+              items: const [AppSelectItem('a', 'Apple'), AppSelectItem('b', 'Banana')],
+              onChanged: (v) => setState(() => value = v),
+              validator: (v) => v == null ? 'Required' : null,
+            ),
+          ),
+        ),
+      )));
+      expect(form.currentState!.validate(), isFalse);
+      await tester.pump();
+      expect(find.text('Required'), findsOneWidget);
+
+      await tester.tap(find.text('Pick one'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Banana'));
+      await tester.pumpAndSettle();
+      expect(value, 'b');
+      expect(find.text('Banana'), findsOneWidget);
+      expect(find.text('Required'), findsNothing);
+    });
+
+    testWidgets('does not open when disabled', (tester) async {
+      await tester.pumpWidget(_app(SizedBox(
+        width: 320,
+        child: AppSelect<String>(
+          value: 'a',
+          enabled: false,
+          items: const [AppSelectItem('a', 'Apple'), AppSelectItem('b', 'Banana')],
+          onChanged: (_) {},
+        ),
+      )));
+      await tester.tap(find.text('Apple'));
+      await tester.pumpAndSettle();
+      expect(find.text('Banana'), findsNothing);
+    });
+  });
+
+  testWidgets('AppToast shows a message and hides it', (tester) async {
+    await tester.pumpWidget(_app(Builder(
+      builder: (context) => TextButton(onPressed: () => AppToast.show(context, 'Saved'), child: const Text('go')),
+    )));
+    await tester.tap(find.text('go'));
+    await tester.pump();
+    expect(find.text('Saved'), findsOneWidget);
+    await tester.pump(const Duration(seconds: 4));
+    expect(find.text('Saved'), findsNothing);
   });
 
   group('AppDialog', () {

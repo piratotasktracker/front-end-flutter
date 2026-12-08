@@ -24,7 +24,7 @@ class HomeAppBar extends StatelessWidget implements PreferredSizeWidget {
         child: Container(color: DependencyInjectionManager.sl<IAppColorScheme>().mono0010, height: 1),
       ),
       actions: [
-        const CreateNewTaskWidget(),
+        CreateNewTaskWidget(location: location),
         const SizedBox(width: 32),
         for (final icon in ['square-half-fill', 'magnifying-glass-fill', 'bell-ringing-fill'])
           SizedBox.square(

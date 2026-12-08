@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:task_tracker_shared/task_tracker_shared.dart';
 
+import 'package:front_end_flutter_tracker/data/data_events.dart';
 import 'package:front_end_flutter_tracker/data/project_titles.dart';
 import 'package:front_end_flutter_tracker/data/repository/activity/activity_repository.dart';
 import 'package:front_end_flutter_tracker/data/repository/dashboard/dashboard_repository_interface.dart';
@@ -22,10 +23,12 @@ Future<FakeTaskRepository> _setUp() async {
   final sl = DependencyInjectionManager.sl;
   await sl.reset();
   final titles = ProjectTitles();
-  final tasks = FakeTaskRepository();
+  final events = DataEvents();
+  final tasks = FakeTaskRepository(events: events);
   sl
     ..registerSingleton<IAppColorScheme>(LightAppColorsScheme())
     ..registerSingleton(titles)
+    ..registerSingleton(events)
     ..registerSingleton<IDashboardRepository>(FakeDashboardRepository(titles: titles))
     ..registerSingleton<ITaskRepository>(tasks)
     ..registerSingleton<IActivityRepository>(FakeActivityRepository());

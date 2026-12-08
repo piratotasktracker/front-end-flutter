@@ -5,6 +5,7 @@ import 'package:task_tracker_shared/task_tracker_shared.dart';
 import 'package:front_end_flutter_tracker/localization/app_localizations.dart';
 import 'package:front_end_flutter_tracker/presentation/activity/activity_text.dart';
 import 'package:front_end_flutter_tracker/presentation/home/widgets/bread_crumbs_widget.dart';
+import 'package:front_end_flutter_tracker/router.dart';
 
 import 'fakes.dart';
 
@@ -29,6 +30,12 @@ void main() {
     test('is empty outside the sections', () {
       expect(breadCrumbsFor('/login', l10n, const {}), isEmpty);
     });
+  });
+
+  test('projectIdOf reads the id of a project page only', () {
+    expect(AppRoutes.projectIdOf('/dashboard/projects/p1'), 'p1');
+    expect(AppRoutes.projectIdOf('/dashboard'), isNull);
+    expect(AppRoutes.projectIdOf('/settings/projects/p1'), isNull);
   });
 
   group('activityText', () {

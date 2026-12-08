@@ -14,8 +14,8 @@ import 'package:front_end_flutter_tracker/localization/app_localizations.dart';
 import 'package:front_end_flutter_tracker/presentation/activity/activity_panel.dart';
 import 'package:front_end_flutter_tracker/presentation/components/app_button.dart';
 import 'package:front_end_flutter_tracker/presentation/dashboard/widgets/my_tasks/my_tasks_widget.dart';
-import 'package:front_end_flutter_tracker/presentation/dashboard/widgets/projects/create_project_dialog.dart';
 import 'package:front_end_flutter_tracker/presentation/dashboard/widgets/projects/projects_widget.dart';
+import 'package:front_end_flutter_tracker/presentation/projects/project_form_dialog.dart';
 import 'package:front_end_flutter_tracker/sl.dart';
 import 'package:front_end_flutter_tracker/styles/typography.dart';
 
@@ -30,7 +30,12 @@ class DashboardScreen extends StatelessWidget {
     final sl = DependencyInjectionManager.sl;
     return MultiBlocProvider(
       providers: [
-        BlocProvider(create: (_) => ProjectsCubit(repository: sl<IDashboardRepository>())..load()),
+        BlocProvider(
+          create: (_) => ProjectsCubit(
+            repository: sl<IDashboardRepository>(),
+            reloadOn: sl<DataEvents>().stream.where((event) => event is ProjectsChanged),
+          )..load(),
+        ),
         BlocProvider(
           create: (_) => MyTasksCubit(repository: sl<ITaskRepository>(), reloadOn: sl<DataEvents>().stream)..load(),
         ),
@@ -62,19 +67,10 @@ class _DashboardContent extends StatelessWidget {
         context.read<ActivityCubit>().load(),
       ]);
 
-  Future<void> _createProject(BuildContext context, String creatorId) async {
-    if (await showCreateProjectDialog(context, creatorId: creatorId) && context.mounted) {
-      context.read<ProjectsCubit>().load();
-      context.read<ActivityCubit>().load();
-    }
-  }
-
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-    final creatorId = context.select<SessionCubit, String?>(
-      (session) => session.state.can(Permission.canCreateProjects) ? session.state.user?.id : null,
-    );
+    final canCreate = context.select<SessionCubit, bool>((session) => session.state.can(Permission.canCreateProjects));
     return RefreshIndicator(
       onRefresh: () => _refresh(context),
       child: ListView(
@@ -86,11 +82,11 @@ class _DashboardContent extends StatelessWidget {
               children: [
                 Text(l10n.projects, style: AppTypography.titleLarge()),
                 const SizedBox(width: 16),
-                if (creatorId != null)
+                if (canCreate)
                   AppButton.outlined(
                     label: l10n.create,
                     size: AppButtonSize.small,
-                    onPressed: () => _createProject(context, creatorId),
+                    onPressed: () => showProjectFormDialog(context),
                   ),
               ],
             ),

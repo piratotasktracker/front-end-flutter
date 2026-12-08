@@ -1,9 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:go_router/go_router.dart';
 import 'package:task_tracker_shared/task_tracker_shared.dart';
 
 import 'package:front_end_flutter_tracker/bloc/activity/activity_cubit.dart';
+import 'package:front_end_flutter_tracker/bloc/project/project_actions_cubit.dart';
 import 'package:front_end_flutter_tracker/bloc/project/project_cubit.dart';
+import 'package:front_end_flutter_tracker/bloc/session/session_cubit.dart';
 import 'package:front_end_flutter_tracker/bloc/project_tasks/project_tasks_cubit.dart';
 import 'package:front_end_flutter_tracker/data/data_events.dart';
 import 'package:front_end_flutter_tracker/data/repository/activity/activity_repository.dart';
@@ -12,12 +15,16 @@ import 'package:front_end_flutter_tracker/data/repository/tasks/task_repository.
 import 'package:front_end_flutter_tracker/localization/app_localizations.dart';
 import 'package:front_end_flutter_tracker/presentation/activity/activity_panel.dart';
 import 'package:front_end_flutter_tracker/presentation/components/app_button.dart';
+import 'package:front_end_flutter_tracker/presentation/components/app_dialog.dart';
 import 'package:front_end_flutter_tracker/presentation/components/app_text_field.dart';
+import 'package:front_end_flutter_tracker/presentation/components/app_toast.dart';
 import 'package:front_end_flutter_tracker/presentation/dashboard/dashboard_screen.dart';
+import 'package:front_end_flutter_tracker/presentation/projects/project_form_dialog.dart';
 import 'package:front_end_flutter_tracker/presentation/reusable_widgets.dart/load_state_builder.dart';
 import 'package:front_end_flutter_tracker/presentation/reusable_widgets.dart/user_avatar.dart';
 import 'package:front_end_flutter_tracker/presentation/tasks/task_query.dart';
 import 'package:front_end_flutter_tracker/presentation/tasks/task_table.dart';
+import 'package:front_end_flutter_tracker/router.dart';
 import 'package:front_end_flutter_tracker/sl.dart';
 import 'package:front_end_flutter_tracker/styles/colors.dart';
 import 'package:front_end_flutter_tracker/styles/typography.dart';
@@ -34,8 +41,13 @@ class ProjectScreen extends StatelessWidget {
     return MultiBlocProvider(
       providers: [
         BlocProvider(
-          create: (_) => ProjectCubit(repository: sl<IDashboardRepository>(), projectId: projectId)..load(),
+          create: (_) => ProjectCubit(
+            repository: sl<IDashboardRepository>(),
+            projectId: projectId,
+            reloadOn: changes.where((event) => event is ProjectsChanged && !event.deleted),
+          )..load(),
         ),
+        BlocProvider(create: (_) => ProjectActionsCubit(repository: sl<IDashboardRepository>())),
         BlocProvider(
           create: (_) =>
               ProjectTasksCubit(repository: sl<ITaskRepository>(), projectId: projectId, reloadOn: changes)..load(),
@@ -49,7 +61,20 @@ class ProjectScreen extends StatelessWidget {
         builder: (context, constraints) => Row(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            const Expanded(child: _ProjectContent()),
+            Expanded(
+              child: BlocListener<ProjectActionsCubit, ProjectActionsState>(
+                listener: (context, state) {
+                  final l10n = AppLocalizations.of(context)!;
+                  if (state.deleted) {
+                    AppToast.show(context, l10n.project_deleted, icon: 'trash-simple-fill');
+                    context.go(AppRoutes.dashboard);
+                  } else if (state.error case final error?) {
+                    AppToast.show(context, error.result, icon: 'prohibit-fill');
+                  }
+                },
+                child: const _ProjectContent(),
+              ),
+            ),
             if (constraints.maxWidth >= DashboardScreen.activityBreakpoint)
               const SizedBox(width: ActivityPanel.width, child: ActivityPanel()),
           ],
@@ -91,14 +116,57 @@ class _ProjectHeader extends StatelessWidget {
 
   final Project project;
 
+  Future<void> _delete(BuildContext context) async {
+    final l10n = AppLocalizations.of(context)!;
+    final confirmed = await AppDialog.show<bool>(
+      context,
+      AppDialog.confirm(
+        title: l10n.delete_project,
+        message: l10n.delete_project_confirm(project.name),
+        confirmLabel: l10n.delete,
+        cancelLabel: l10n.cancel,
+      ),
+    );
+    if (confirmed == true && context.mounted) {
+      context.read<ProjectActionsCubit>().delete(project);
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final colors = DependencyInjectionManager.sl<IAppColorScheme>();
     final l10n = AppLocalizations.of(context)!;
+    final session = context.watch<SessionCubit>().state;
+    final canUpdate = session.can(Permission.canUpdateProjects);
+    final canDelete = session.can(Permission.canDeleteProjects);
+    final busy = context.select<ProjectActionsCubit, bool>((cubit) => cubit.state.busy);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(project.name, style: AppTypography.titleLarge()),
+        Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Expanded(child: Text(project.name, style: AppTypography.titleLarge())),
+            if (canUpdate) ...[
+              const SizedBox(width: 16),
+              AppButton.outlined(
+                label: l10n.edit,
+                icon: 'pencil-simple-fill',
+                size: AppButtonSize.small,
+                onPressed: busy ? null : () => showProjectFormDialog(context, project: project),
+              ),
+            ],
+            if (canDelete) ...[
+              const SizedBox(width: 8),
+              AppIconButton(
+                icon: 'trash-simple-fill',
+                tooltip: l10n.delete_project,
+                outlined: true,
+                onPressed: busy ? null : () => _delete(context),
+              ),
+            ],
+          ],
+        ),
         if (project.description.isNotEmpty) ...[
           const SizedBox(height: 8),
           Text(project.description, style: AppTypography.bodyMedium(color: colors.mono005)),

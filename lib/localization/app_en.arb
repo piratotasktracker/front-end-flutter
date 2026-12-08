@@ -139,5 +139,12 @@
     "yes": "Yes",
     "close": "Close",
     "select_date": "Date selection",
-    "select_period": "Period selection"
+    "select_period": "Period selection",
+    "tasks": "Tasks",
+    "search_task": "Search task",
+    "sort_newest": "Newest first",
+    "sort_oldest": "Oldest first",
+    "sort_by_name": "By name",
+    "no_project_tasks": "No tasks in this project yet",
+    "no_tasks_found": "No tasks match the search"
 }

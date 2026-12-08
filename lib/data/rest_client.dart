@@ -33,6 +33,9 @@ abstract class ApiClient {
   @GET(ApiRoutes.myTasks)
   Future<List<Task>> getMyTasks();
 
+  @GET('/projects/{id}/tasks/')
+  Future<List<Task>> getProjectTasks(@Path('id') String projectId);
+
   @GET(ApiRoutes.activity)
   Future<List<Activity>> getActivity({
     @Query(ActivityQuery.limit) int? limit,

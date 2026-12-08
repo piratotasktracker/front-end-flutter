@@ -6,7 +6,7 @@ import 'package:front_end_flutter_tracker/sl.dart';
 import 'package:front_end_flutter_tracker/styles/colors.dart';
 import 'package:front_end_flutter_tracker/styles/typography.dart';
 
-/// Label, a 44 px field and a caption, as in the design's text field.
+/// Label, a 44 px (or [dense] 32 px) field and a caption, as in the design's text field.
 ///
 /// States: default and filled (grey border), active (focused), error (from
 /// [validator] or [errorText]), [validated], disabled ([enabled] false) and
@@ -35,6 +35,7 @@ class AppTextField extends StatefulWidget {
     this.onSubmitted,
     this.onTap,
     this.suffix,
+    this.dense = false,
     super.key,
   });
 
@@ -67,6 +68,9 @@ class AppTextField extends StatefulWidget {
 
   /// Replaces the clear button, e.g. with a calendar or caret icon.
   final Widget? suffix;
+
+  /// 32 px instead of 44, for search and filter fields in toolbars.
+  final bool dense;
 
   @override
   State<AppTextField> createState() => _AppTextFieldState();
@@ -162,7 +166,9 @@ class _AppTextFieldState extends State<AppTextField> {
                     hintStyle: textStyle.copyWith(color: colors.mono009),
                     // Marks the error state for the borders; the text is drawn below.
                     error: error == null ? null : const SizedBox.shrink(),
-                    contentPadding: const EdgeInsets.all(12),
+                    contentPadding: widget.dense
+                        ? const EdgeInsets.symmetric(horizontal: 12, vertical: 6)
+                        : const EdgeInsets.all(12),
                     filled: inactive,
                     fillColor: colors.mono0012,
                     border: border(widget.validated ? colors.system004 : colors.mono009),

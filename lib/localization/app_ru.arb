@@ -63,5 +63,12 @@
     "yes": "Да",
     "close": "Закрыть",
     "select_date": "Выбор даты",
-    "select_period": "Выбор периода"
+    "select_period": "Выбор периода",
+    "tasks": "Задачи",
+    "search_task": "Поиск задачи",
+    "sort_newest": "Сначала новые",
+    "sort_oldest": "Сначала старые",
+    "sort_by_name": "По названию",
+    "no_project_tasks": "В проекте пока нет задач",
+    "no_tasks_found": "Задачи не найдены"
 }

@@ -63,5 +63,12 @@
     "yes": "Ja",
     "close": "Schließen",
     "select_date": "Datum auswählen",
-    "select_period": "Zeitraum auswählen"
+    "select_period": "Zeitraum auswählen",
+    "tasks": "Aufgaben",
+    "search_task": "Aufgabe suchen",
+    "sort_newest": "Neueste zuerst",
+    "sort_oldest": "Älteste zuerst",
+    "sort_by_name": "Nach Name",
+    "no_project_tasks": "Noch keine Aufgaben in diesem Projekt",
+    "no_tasks_found": "Keine passenden Aufgaben"
 }

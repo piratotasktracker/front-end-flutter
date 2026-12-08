@@ -5,6 +5,7 @@ import 'package:task_tracker_shared/task_tracker_shared.dart';
 import 'package:front_end_flutter_tracker/bloc/activity/activity_cubit.dart';
 import 'package:front_end_flutter_tracker/bloc/project/project_cubit.dart';
 import 'package:front_end_flutter_tracker/bloc/project_tasks/project_tasks_cubit.dart';
+import 'package:front_end_flutter_tracker/data/data_events.dart';
 import 'package:front_end_flutter_tracker/data/repository/activity/activity_repository.dart';
 import 'package:front_end_flutter_tracker/data/repository/dashboard/dashboard_repository_interface.dart';
 import 'package:front_end_flutter_tracker/data/repository/tasks/task_repository.dart';
@@ -29,16 +30,19 @@ class ProjectScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final sl = DependencyInjectionManager.sl;
+    final changes = sl<DataEvents>().stream.where((event) => event.projectId == projectId);
     return MultiBlocProvider(
       providers: [
         BlocProvider(
           create: (_) => ProjectCubit(repository: sl<IDashboardRepository>(), projectId: projectId)..load(),
         ),
         BlocProvider(
-          create: (_) => ProjectTasksCubit(repository: sl<ITaskRepository>(), projectId: projectId)..load(),
+          create: (_) =>
+              ProjectTasksCubit(repository: sl<ITaskRepository>(), projectId: projectId, reloadOn: changes)..load(),
         ),
         BlocProvider(
-          create: (_) => ActivityCubit(repository: sl<IActivityRepository>(), projectId: projectId)..load(),
+          create: (_) =>
+              ActivityCubit(repository: sl<IActivityRepository>(), projectId: projectId, reloadOn: changes)..load(),
         ),
       ],
       child: LayoutBuilder(

@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:task_tracker_shared/task_tracker_shared.dart';
 
 import 'package:front_end_flutter_tracker/data/api_result.dart';
+import 'package:front_end_flutter_tracker/data/data_events.dart';
 import 'package:front_end_flutter_tracker/data/project_titles.dart';
 import 'package:front_end_flutter_tracker/data/repository/activity/activity_repository.dart';
 import 'package:front_end_flutter_tracker/data/repository/auth/auth_repository_interface.dart';
@@ -87,8 +88,12 @@ Task task(
     );
 
 class FakeTaskRepository implements ITaskRepository {
+  FakeTaskRepository({this.events});
+
+  final DataEvents? events;
   List<Task> tasks = [];
   ApiMessage? error;
+  final created = <TaskRequest>[];
 
   @override
   Future<ApiResult<List<Task>>> getMyTasks() async => const ApiSuccess([]);
@@ -100,6 +105,18 @@ class FakeTaskRepository implements ITaskRepository {
       return ApiFailure(error);
     }
     return ApiSuccess(tasks.where((t) => t.projectId == projectId).toList());
+  }
+
+  @override
+  Future<ApiResult<ApiMessage>> createTask(TaskRequest request) async {
+    await null;
+    if (error case final error?) {
+      return ApiFailure(error);
+    }
+    created.add(request);
+    tasks.add(task('t${tasks.length + 1}', name: request.name, status: request.status, projectId: request.projectId));
+    events?.add(TaskCreated(projectId: request.projectId));
+    return const ApiSuccess(ApiMessage(result: 'Created', statusCode: 200));
   }
 }
 

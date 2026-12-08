@@ -3,7 +3,9 @@ import 'package:flutter/material.dart';
 import 'package:front_end_flutter_tracker/presentation/components/app_button.dart';
 import 'package:front_end_flutter_tracker/presentation/components/app_date_dialog.dart';
 import 'package:front_end_flutter_tracker/presentation/components/app_dialog.dart';
+import 'package:front_end_flutter_tracker/presentation/components/app_select.dart';
 import 'package:front_end_flutter_tracker/presentation/components/app_text_field.dart';
+import 'package:front_end_flutter_tracker/presentation/components/app_toast.dart';
 import 'package:front_end_flutter_tracker/styles/typography.dart';
 
 /// Every component in each state, for checking against the design. Served at
@@ -18,6 +20,7 @@ class ComponentGallery extends StatefulWidget {
 class _ComponentGalleryState extends State<ComponentGallery> {
   final _controllers = List.generate(5, (_) => TextEditingController(text: 'Text'));
   DateTime? _date;
+  String? _choice;
   String _result = '';
 
   @override
@@ -84,6 +87,46 @@ class _ComponentGalleryState extends State<ComponentGallery> {
                 child: AppDateField(label: 'Date', value: _date, onChanged: (date) => setState(() => _date = date)),
               ),
             ]),
+          ]),
+          _Section('Selects and toast', [
+            Wrap(spacing: 24, runSpacing: 24, children: [
+              SizedBox(
+                width: 320,
+                child: AppSelect<String>(
+                  label: 'Select',
+                  isRequired: true,
+                  placeholder: 'Choose',
+                  caption: 'Caption',
+                  value: _choice,
+                  items: const [AppSelectItem('one', 'One'), AppSelectItem('two', 'Two')],
+                  onChanged: (value) => setState(() => _choice = value),
+                ),
+              ),
+              SizedBox(
+                width: 320,
+                child: AppSelect<String>(
+                  label: 'Error',
+                  value: null,
+                  placeholder: 'Choose',
+                  errorText: 'Caption',
+                  items: const [AppSelectItem('one', 'One')],
+                  onChanged: (_) {},
+                ),
+              ),
+              const SizedBox(
+                width: 320,
+                child: AppSelect<String>(
+                  label: 'Disabled',
+                  value: 'one',
+                  items: [AppSelectItem('one', 'One')],
+                  onChanged: null,
+                ),
+              ),
+            ]),
+            AppButton.outlined(
+              label: 'Toast',
+              onPressed: () => AppToast.show(context, 'Task has been created'),
+            ),
           ]),
           _Section('Dialogs', [
             Wrap(spacing: 8, runSpacing: 8, children: [

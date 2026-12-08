@@ -5,6 +5,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:front_end_flutter_tracker/bloc/login/login_cubit.dart';
 import 'package:front_end_flutter_tracker/bloc/session/session_cubit.dart';
+import 'package:front_end_flutter_tracker/data/data_events.dart';
 import 'package:front_end_flutter_tracker/data/project_titles.dart';
 import 'package:front_end_flutter_tracker/data/repository/activity/activity_repository.dart';
 import 'package:front_end_flutter_tracker/data/repository/auth/auth_repository.dart';
@@ -36,13 +37,15 @@ class DependencyInjectionManager {
       onUnauthorized: () => sl<SessionCubit>().signOut(),
     ));
     sl.registerSingleton<ProjectTitles>(ProjectTitles());
+    sl.registerSingleton<DataEvents>(DataEvents());
 
     sl.registerLazySingleton<IAuthRepository>(() => AuthRepository(apiClient: sl<ApiClient>()));
     sl.registerLazySingleton<ISessionRepository>(() => SessionRepository(apiClient: sl<ApiClient>()));
     sl.registerLazySingleton<IDashboardRepository>(
       () => DashboardRepository(apiClient: sl<ApiClient>(), titles: sl<ProjectTitles>()),
     );
-    sl.registerLazySingleton<ITaskRepository>(() => TaskRepository(apiClient: sl<ApiClient>()));
+    sl.registerLazySingleton<ITaskRepository>(
+        () => TaskRepository(apiClient: sl<ApiClient>(), events: sl<DataEvents>()));
     sl.registerLazySingleton<IActivityRepository>(() => ActivityRepository(apiClient: sl<ApiClient>()));
 
     final session = SessionCubit(repository: sl<ISessionRepository>(), prefs: prefs);

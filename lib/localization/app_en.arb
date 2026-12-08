@@ -146,5 +146,11 @@
     "sort_oldest": "Oldest first",
     "sort_by_name": "By name",
     "no_project_tasks": "No tasks in this project yet",
-    "no_tasks_found": "No tasks match the search"
+    "no_tasks_found": "No tasks match the search",
+    "new_task": "New task",
+    "task_name": "Task name",
+    "unassigned": "Unassigned",
+    "task_created": "Task has been created",
+    "select_project": "Select a project",
+    "no_projects_for_task": "Create a project first to add tasks to it"
 }

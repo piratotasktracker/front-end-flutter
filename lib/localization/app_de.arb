@@ -70,5 +70,11 @@
     "sort_oldest": "Älteste zuerst",
     "sort_by_name": "Nach Name",
     "no_project_tasks": "Noch keine Aufgaben in diesem Projekt",
-    "no_tasks_found": "Keine passenden Aufgaben"
+    "no_tasks_found": "Keine passenden Aufgaben",
+    "new_task": "Neue Aufgabe",
+    "task_name": "Aufgabenname",
+    "unassigned": "Nicht zugewiesen",
+    "task_created": "Aufgabe wurde erstellt",
+    "select_project": "Projekt auswählen",
+    "no_projects_for_task": "Erstellen Sie zuerst ein Projekt, um Aufgaben hinzuzufügen"
 }

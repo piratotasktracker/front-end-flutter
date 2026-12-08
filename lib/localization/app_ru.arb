@@ -70,5 +70,11 @@
     "sort_oldest": "Сначала старые",
     "sort_by_name": "По названию",
     "no_project_tasks": "В проекте пока нет задач",
-    "no_tasks_found": "Задачи не найдены"
+    "no_tasks_found": "Задачи не найдены",
+    "new_task": "Новая задача",
+    "task_name": "Название задачи",
+    "unassigned": "Не назначена",
+    "task_created": "Задача создана",
+    "select_project": "Выберите проект",
+    "no_projects_for_task": "Сначала создайте проект, чтобы добавлять в него задачи"
 }

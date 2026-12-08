@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:bloc/bloc.dart';
 import 'package:equatable/equatable.dart';
 import 'package:task_tracker_shared/task_tracker_shared.dart';
@@ -36,9 +38,19 @@ final class LoadFailed<T> extends LoadState<T> {
 /// Loads one resource. A refresh keeps showing the loaded data until the new
 /// response arrives, and concurrent calls share one request.
 abstract class LoadCubit<T> extends Cubit<LoadState<T>> {
-  LoadCubit() : super(Loading<T>());
+  /// Each event on [reloadOn] triggers a refresh.
+  LoadCubit({Stream<Object?>? reloadOn}) : super(Loading<T>()) {
+    _reloads = reloadOn?.listen((_) => load());
+  }
 
   Future<void>? _inFlight;
+  StreamSubscription<Object?>? _reloads;
+
+  @override
+  Future<void> close() async {
+    await _reloads?.cancel();
+    return super.close();
+  }
 
   Future<ApiResult<T>> fetch();
 

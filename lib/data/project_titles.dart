@@ -13,5 +13,11 @@ class ProjectTitles extends ValueNotifier<Map<String, String>> {
     }
   }
 
+  void forget(String id) {
+    if (value.containsKey(id)) {
+      value = {...value}..remove(id);
+    }
+  }
+
   void clear() => value = const {};
 }

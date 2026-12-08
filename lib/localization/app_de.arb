@@ -93,5 +93,14 @@
     "write_comment": "Kommentar schreiben",
     "send": "Senden",
     "delete_comment": "Kommentar löschen",
-    "delete_comment_confirm": "Diesen Kommentar löschen? Dies kann nicht rückgängig gemacht werden."
+    "delete_comment_confirm": "Diesen Kommentar löschen? Dies kann nicht rückgängig gemacht werden.",
+    "edit_project": "Projekt bearbeiten",
+    "delete_project": "Projekt löschen",
+    "delete_project_confirm": "„{name}“ löschen? Aufgaben, Kommentare und Aktivitäten werden ebenfalls gelöscht. Dies kann nicht rückgängig gemacht werden.",
+    "project_created": "Projekt wurde erstellt",
+    "project_updated": "Projekt wurde aktualisiert",
+    "project_deleted": "Projekt wurde gelöscht",
+    "team": "Team",
+    "add_member": "Mitglied hinzufügen",
+    "remove_member": "Aus dem Team entfernen"
 }

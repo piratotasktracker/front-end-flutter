@@ -1,13 +1,17 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
 import 'package:task_tracker_shared/task_tracker_shared.dart';
 
+import 'package:front_end_flutter_tracker/bloc/session/session_cubit.dart';
 import 'package:front_end_flutter_tracker/data/data_events.dart';
 import 'package:front_end_flutter_tracker/data/project_titles.dart';
 import 'package:front_end_flutter_tracker/data/repository/activity/activity_repository.dart';
 import 'package:front_end_flutter_tracker/data/repository/dashboard/dashboard_repository_interface.dart';
 import 'package:front_end_flutter_tracker/data/repository/tasks/task_repository.dart';
 import 'package:front_end_flutter_tracker/localization/app_localizations.dart';
+import 'package:front_end_flutter_tracker/presentation/components/app_text_field.dart';
 import 'package:front_end_flutter_tracker/presentation/project/project_screen.dart';
 import 'package:front_end_flutter_tracker/presentation/reusable_widgets.dart/user_avatar.dart';
 import 'package:front_end_flutter_tracker/presentation/tasks/task_query.dart';
@@ -19,27 +23,53 @@ import 'fakes.dart';
 
 const bob = User(id: 'u2', email: 'bob@pirato.dev', fullName: 'Bob', roleId: 'r2');
 
-Future<FakeTaskRepository> _setUp() async {
+const viewer = Role(id: 'r1', name: 'viewer', permissions: {Permission.canGetTasks, Permission.canGetProjects});
+
+late SessionCubit session;
+late FakeDashboardRepository projects;
+late ProjectTitles titles;
+
+Future<FakeTaskRepository> _setUp({Role role = adminRole}) async {
   final sl = DependencyInjectionManager.sl;
   await sl.reset();
-  final titles = ProjectTitles();
+  session = await signedInSession(role: role);
+  titles = ProjectTitles();
   final events = DataEvents();
   final tasks = FakeTaskRepository(events: events);
+  projects = FakeDashboardRepository(titles: titles, events: events);
   sl
     ..registerSingleton<IAppColorScheme>(LightAppColorsScheme())
     ..registerSingleton(titles)
     ..registerSingleton(events)
-    ..registerSingleton<IDashboardRepository>(FakeDashboardRepository(titles: titles))
+    ..registerSingleton<IDashboardRepository>(projects)
     ..registerSingleton<ITaskRepository>(tasks)
     ..registerSingleton<IActivityRepository>(FakeActivityRepository());
   return tasks;
 }
 
-Widget _app() => const MaterialApp(
-      localizationsDelegates: AppLocalizations.localizationsDelegates,
-      supportedLocales: AppLocalizations.supportedLocales,
-      locale: Locale('en'),
-      home: Scaffold(body: ProjectScreen(projectId: 'p1')),
+Widget _app() => BlocProvider.value(
+      value: session,
+      child: MaterialApp.router(
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        locale: const Locale('en'),
+        routerConfig: GoRouter(
+          initialLocation: '/dashboard/projects/p1',
+          routes: [
+            GoRoute(
+              path: '/dashboard',
+              builder: (_, __) => const Text('dashboard page'),
+              routes: [
+                GoRoute(
+                  path: 'projects/:id',
+                  builder: (_, state) => ProjectScreen(projectId: state.pathParameters['id']!),
+                ),
+              ],
+            ),
+          ],
+        ),
+        builder: (context, child) => Scaffold(body: child),
+      ),
     );
 
 void main() {
@@ -92,12 +122,12 @@ void main() {
       expect(find.text('Elsewhere'), findsNothing);
       expect(find.text(l10n.project), findsNothing, reason: 'one project needs no project column');
 
-      await tester.enterText(find.byType(TextField), 'login');
+      await tester.enterText(find.byType(TextField).first, 'login');
       await tester.pumpAndSettle();
       expect(find.text('Write docs'), findsNothing);
       expect(find.text('Fix login'), findsOneWidget);
 
-      await tester.enterText(find.byType(TextField), 'zzz');
+      await tester.enterText(find.byType(TextField).first, 'zzz');
       await tester.pumpAndSettle();
       expect(find.byType(TaskTable), findsNothing);
       expect(find.text(l10n.no_tasks_found), findsOneWidget);
@@ -153,6 +183,71 @@ void main() {
       await tester.tap(find.text(l10n.retry));
       await tester.pumpAndSettle();
       expect(find.text(l10n.no_project_tasks), findsOneWidget);
+    });
+
+    testWidgets('edits the project and shows the new name in place', (tester) async {
+      await _setUp();
+      projects
+        ..users = [admin, bob]
+        ..projects = [
+          project('p1', name: 'Alpha', teamMembers: [admin])
+        ];
+      await tester.pumpWidget(_app());
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.text(l10n.edit));
+      await tester.pumpAndSettle();
+      expect(find.text(l10n.edit_project), findsOneWidget);
+      final name =
+          find.descendant(of: find.widgetWithText(AppTextField, l10n.project_name), matching: find.byType(TextField));
+      expect(tester.widget<TextField>(name).controller!.text, 'Alpha');
+
+      await tester.enterText(name, 'Alpha 2');
+      await tester.tap(find.text(l10n.add_member));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Bob').last);
+      await tester.pumpAndSettle();
+      await tester.tap(find.text(l10n.save));
+      await tester.pumpAndSettle();
+
+      expect(projects.updated.single.name, 'Alpha 2');
+      expect(projects.updated.single.teamMembers, [admin.id, bob.id]);
+      expect(find.text(l10n.project_updated), findsOneWidget);
+      expect(find.text('Alpha 2'), findsOneWidget);
+      expect(find.text(l10n.team_members(2)), findsOneWidget);
+      await tester.pump(const Duration(seconds: 4));
+    });
+
+    testWidgets('deletes after confirmation and returns to the dashboard', (tester) async {
+      await _setUp();
+      await tester.pumpWidget(_app());
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.byTooltip(l10n.delete_project));
+      await tester.pumpAndSettle();
+      expect(find.text(l10n.delete_project_confirm('Alpha')), findsOneWidget);
+      await tester.tap(find.text(l10n.cancel));
+      await tester.pumpAndSettle();
+      expect(projects.deleted, isEmpty);
+
+      await tester.tap(find.byTooltip(l10n.delete_project));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text(l10n.delete));
+      await tester.pumpAndSettle();
+      expect(projects.deleted, ['p1']);
+      expect(titles.value.containsKey('p1'), isFalse);
+      expect(find.text('dashboard page'), findsOneWidget);
+      expect(find.text(l10n.project_deleted), findsOneWidget);
+      await tester.pump(const Duration(seconds: 4));
+    });
+
+    testWidgets('without rights the project has no edit or delete', (tester) async {
+      await _setUp(role: viewer);
+      await tester.pumpWidget(_app());
+      await tester.pumpAndSettle();
+      expect(find.text('Alpha'), findsOneWidget);
+      expect(find.text(l10n.edit), findsNothing);
+      expect(find.byTooltip(l10n.delete_project), findsNothing);
     });
   });
 }

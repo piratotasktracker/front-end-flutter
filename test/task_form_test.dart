@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:task_tracker_shared/task_tracker_shared.dart';
 
+import 'package:front_end_flutter_tracker/bloc/session/session_cubit.dart';
 import 'package:front_end_flutter_tracker/data/data_events.dart';
 import 'package:front_end_flutter_tracker/data/project_titles.dart';
 import 'package:front_end_flutter_tracker/data/repository/activity/activity_repository.dart';
@@ -18,9 +20,12 @@ import 'fakes.dart';
 const bob = User(id: 'u2', email: 'bob@pirato.dev', fullName: 'Bob', roleId: 'r2');
 const carol = User(id: 'u3', email: 'carol@pirato.dev', fullName: 'Carol', roleId: 'r2');
 
+late SessionCubit session;
+
 Future<FakeTaskRepository> _setUp() async {
   final sl = DependencyInjectionManager.sl;
   await sl.reset();
+  session = await signedInSession();
   final titles = ProjectTitles();
   final events = DataEvents();
   final tasks = FakeTaskRepository(events: events);
@@ -39,21 +44,24 @@ Future<FakeTaskRepository> _setUp() async {
 }
 
 /// A page with the given [body] and a button that opens the dialog.
-Widget _app({String? projectId, Widget body = const SizedBox()}) => MaterialApp(
-      localizationsDelegates: AppLocalizations.localizationsDelegates,
-      supportedLocales: AppLocalizations.supportedLocales,
-      locale: const Locale('en'),
-      home: Scaffold(
-        body: Column(
-          children: [
-            Builder(
-              builder: (context) => TextButton(
-                onPressed: () => showTaskFormDialog(context, projectId: projectId),
-                child: const Text('open'),
+Widget _app({String? projectId, Widget body = const SizedBox()}) => BlocProvider.value(
+      value: session,
+      child: MaterialApp(
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        locale: const Locale('en'),
+        home: Scaffold(
+          body: Column(
+            children: [
+              Builder(
+                builder: (context) => TextButton(
+                  onPressed: () => showTaskFormDialog(context, projectId: projectId),
+                  child: const Text('open'),
+                ),
               ),
-            ),
-            Expanded(child: body),
-          ],
+              Expanded(child: body),
+            ],
+          ),
         ),
       ),
     );

@@ -1,7 +1,9 @@
 import 'dart:async';
 
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:task_tracker_shared/task_tracker_shared.dart';
 
+import 'package:front_end_flutter_tracker/bloc/session/session_cubit.dart';
 import 'package:front_end_flutter_tracker/data/api_result.dart';
 import 'package:front_end_flutter_tracker/data/data_events.dart';
 import 'package:front_end_flutter_tracker/data/project_titles.dart';
@@ -11,13 +13,14 @@ import 'package:front_end_flutter_tracker/data/repository/comments/comment_repos
 import 'package:front_end_flutter_tracker/data/repository/dashboard/dashboard_repository_interface.dart';
 import 'package:front_end_flutter_tracker/data/repository/session/session_repository.dart';
 import 'package:front_end_flutter_tracker/data/repository/tasks/task_repository.dart';
+import 'package:front_end_flutter_tracker/util/shared_preferences_manager.dart';
 
 const admin = User(id: 'u1', email: 'admin@pirato.dev', fullName: 'Admin', roleId: 'r1');
 const adminRole = Role(id: 'r1', name: 'admin', isAdmin: true);
 const failure = ApiMessage(result: 'Boom', statusCode: 500);
 
-Project project(String id, {String? name}) =>
-    Project(id: id, name: name ?? 'Project $id', description: '', createdAt: '', updatedAt: '');
+Project project(String id, {String? name, List<User> teamMembers = const []}) => Project(
+    id: id, name: name ?? 'Project $id', description: '', createdAt: '', updatedAt: '', teamMembers: teamMembers);
 
 Activity activity(String id, {String createdAt = '2026-12-07T10:00:00Z'}) => Activity(
       id: id,
@@ -29,10 +32,15 @@ Activity activity(String id, {String createdAt = '2026-12-07T10:00:00Z'}) => Act
     );
 
 class FakeDashboardRepository implements IDashboardRepository {
-  FakeDashboardRepository({this.titles});
+  FakeDashboardRepository({this.titles, this.events});
 
   final ProjectTitles? titles;
+  final DataEvents? events;
   List<Project> projects = [project('p1', name: 'Alpha')];
+  List<User> users = [admin];
+  final created = <ProjectRequest>[];
+  final updated = <ProjectRequest>[];
+  final deleted = <String>[];
   ApiMessage? error;
   int projectCalls = 0;
 
@@ -62,8 +70,58 @@ class FakeDashboardRepository implements IDashboardRepository {
   }
 
   @override
-  Future<ApiResult<ApiMessage>> createProject(ProjectRequest request) async =>
-      const ApiSuccess(ApiMessage(result: 'Created', statusCode: 201));
+  Future<ApiResult<ApiMessage>> createProject(ProjectRequest request) async {
+    await null;
+    if (error case final error?) {
+      return ApiFailure(error);
+    }
+    created.add(request);
+    events?.add(const ProjectsChanged());
+    return const ApiSuccess(ApiMessage(result: 'Created', statusCode: 201));
+  }
+
+  @override
+  Future<ApiResult<ApiMessage>> updateProject(String id, ProjectRequest request) async {
+    await null;
+    if (error case final error?) {
+      return ApiFailure(error);
+    }
+    updated.add(request);
+    projects = [
+      for (final p in projects)
+        p.id == id
+            ? Project(
+                id: id,
+                name: request.name,
+                description: request.description,
+                createdAt: p.createdAt,
+                updatedAt: p.updatedAt,
+                teamMembers: users.where((u) => request.teamMembers.contains(u.id)).toList(),
+              )
+            : p,
+    ];
+    events?.add(ProjectsChanged(projectId: id));
+    return const ApiSuccess(ApiMessage(result: 'Updated', statusCode: 200));
+  }
+
+  @override
+  Future<ApiResult<ApiMessage>> deleteProject(String id) async {
+    await null;
+    if (error case final error?) {
+      return ApiFailure(error);
+    }
+    deleted.add(id);
+    projects = projects.where((p) => p.id != id).toList();
+    titles?.forget(id);
+    events?.add(ProjectsChanged(projectId: id, deleted: true));
+    return const ApiSuccess(ApiMessage(result: 'Deleted', statusCode: 200));
+  }
+
+  @override
+  Future<ApiResult<List<User>>> getUsers() async {
+    await null;
+    return ApiSuccess(users);
+  }
 }
 
 Task task(
@@ -238,6 +296,15 @@ class FakeSessionRepository implements ISessionRepository {
 
   @override
   Future<ApiResult<List<Role>>> getRoles() async => ApiSuccess([role]);
+}
+
+/// A session signed in as [admin] with [role].
+Future<SessionCubit> signedInSession({Role role = adminRole}) async {
+  SharedPreferences.setMockInitialValues({'token': 'token'});
+  final prefs = SharedPreferencesManager(prefs: await SharedPreferences.getInstance());
+  final session = SessionCubit(repository: FakeSessionRepository(role: role), prefs: prefs);
+  await session.load();
+  return session;
 }
 
 class FakeAuthRepository implements IAuthRepository {

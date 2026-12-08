@@ -7,5 +7,14 @@ abstract interface class IDashboardRepository {
 
   Future<ApiResult<Project>> getProject(String id);
 
+  /// Mutations announce [ProjectsChanged] on success.
   Future<ApiResult<ApiMessage>> createProject(ProjectRequest request);
+
+  Future<ApiResult<ApiMessage>> updateProject(String id, ProjectRequest request);
+
+  /// The backend also deletes the project's tasks, comments and activity.
+  Future<ApiResult<ApiMessage>> deleteProject(String id);
+
+  /// Everyone who can be added to a project team.
+  Future<ApiResult<List<User>>> getUsers();
 }

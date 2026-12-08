@@ -45,7 +45,7 @@ class DependencyInjectionManager {
     sl.registerLazySingleton<IAuthRepository>(() => AuthRepository(apiClient: sl<ApiClient>()));
     sl.registerLazySingleton<ISessionRepository>(() => SessionRepository(apiClient: sl<ApiClient>()));
     sl.registerLazySingleton<IDashboardRepository>(
-      () => DashboardRepository(apiClient: sl<ApiClient>(), titles: sl<ProjectTitles>()),
+      () => DashboardRepository(apiClient: sl<ApiClient>(), titles: sl<ProjectTitles>(), events: sl<DataEvents>()),
     );
     sl.registerLazySingleton<ITaskRepository>(
         () => TaskRepository(apiClient: sl<ApiClient>(), events: sl<DataEvents>(), titles: sl<TaskTitles>()));

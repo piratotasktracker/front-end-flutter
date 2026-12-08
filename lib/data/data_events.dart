@@ -41,6 +41,17 @@ final class TaskDeleted extends DataEvent {
   bool affectsProject(String projectId) => projectId == this.projectId;
 }
 
+/// A project created, edited or deleted; [projectId] is null for a new one.
+final class ProjectsChanged extends DataEvent {
+  const ProjectsChanged({this.projectId, this.deleted = false});
+
+  final String? projectId;
+  final bool deleted;
+
+  @override
+  bool affectsProject(String projectId) => projectId == this.projectId;
+}
+
 /// A comment added to or removed from a task; the activity feed shows them.
 final class CommentsChanged extends DataEvent {
   const CommentsChanged({required this.taskId, required this.projectId});

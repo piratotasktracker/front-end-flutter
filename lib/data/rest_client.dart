@@ -30,6 +30,15 @@ abstract class ApiClient {
   @POST(ApiRoutes.projects)
   Future<ApiMessage> createProject(@Body() ProjectRequest request);
 
+  @PUT('/projects/{id}')
+  Future<ApiMessage> updateProject(@Path('id') String id, @Body() ProjectRequest request);
+
+  @DELETE('/projects/{id}')
+  Future<ApiMessage> deleteProject(@Path('id') String id);
+
+  @GET(ApiRoutes.users)
+  Future<List<User>> getUsers();
+
   @GET(ApiRoutes.myTasks)
   Future<List<Task>> getMyTasks();
 

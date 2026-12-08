@@ -174,5 +174,19 @@
     "write_comment": "Write a comment",
     "send": "Send",
     "delete_comment": "Delete comment",
-    "delete_comment_confirm": "Delete this comment? This cannot be undone."
+    "delete_comment_confirm": "Delete this comment? This cannot be undone.",
+    "edit_project": "Edit project",
+    "delete_project": "Delete project",
+    "delete_project_confirm": "Delete “{name}”? Its tasks, comments and activity will be deleted too. This cannot be undone.",
+    "@delete_project_confirm": {
+        "placeholders": {
+            "name": {}
+        }
+    },
+    "project_created": "Project has been created",
+    "project_updated": "Project has been updated",
+    "project_deleted": "Project has been deleted",
+    "team": "Team",
+    "add_member": "Add a member",
+    "remove_member": "Remove from the team"
 }

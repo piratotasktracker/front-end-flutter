@@ -5,15 +5,40 @@ import 'dart:async';
 sealed class DataEvent {
   const DataEvent();
 
-  /// The project the change belongs to.
-  String get projectId;
+  /// Whether a screen of [projectId] shows what changed.
+  bool affectsProject(String projectId);
 }
 
 final class TaskCreated extends DataEvent {
   const TaskCreated({required this.projectId});
 
-  @override
   final String projectId;
+
+  @override
+  bool affectsProject(String projectId) => projectId == this.projectId;
+}
+
+final class TaskUpdated extends DataEvent {
+  const TaskUpdated({required this.taskId, required this.projectId, required this.previousProjectId});
+
+  final String taskId;
+  final String projectId;
+
+  /// Differs from [projectId] when the task moved to another project.
+  final String previousProjectId;
+
+  @override
+  bool affectsProject(String projectId) => projectId == this.projectId || projectId == previousProjectId;
+}
+
+final class TaskDeleted extends DataEvent {
+  const TaskDeleted({required this.taskId, required this.projectId});
+
+  final String taskId;
+  final String projectId;
+
+  @override
+  bool affectsProject(String projectId) => projectId == this.projectId;
 }
 
 class DataEvents {

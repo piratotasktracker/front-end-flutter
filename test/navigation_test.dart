@@ -7,6 +7,7 @@ import 'package:front_end_flutter_tracker/bloc/login/login_cubit.dart';
 import 'package:front_end_flutter_tracker/bloc/session/session_cubit.dart';
 import 'package:front_end_flutter_tracker/data/data_events.dart';
 import 'package:front_end_flutter_tracker/data/project_titles.dart';
+import 'package:front_end_flutter_tracker/data/task_titles.dart';
 import 'package:front_end_flutter_tracker/data/repository/activity/activity_repository.dart';
 import 'package:front_end_flutter_tracker/data/repository/dashboard/dashboard_repository_interface.dart';
 import 'package:front_end_flutter_tracker/data/repository/tasks/task_repository.dart';
@@ -34,6 +35,7 @@ Future<SessionCubit> _setUp({String? token}) async {
     ..registerSingleton<IAppColorScheme>(LightAppColorsScheme())
     ..registerSingleton(titles)
     ..registerSingleton(DataEvents())
+    ..registerSingleton(TaskTitles())
     ..registerSingleton<IDashboardRepository>(FakeDashboardRepository(titles: titles))
     ..registerSingleton<ITaskRepository>(FakeTaskRepository())
     ..registerSingleton<IActivityRepository>(FakeActivityRepository()..items = [activity('1')])

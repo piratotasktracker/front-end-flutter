@@ -30,7 +30,7 @@ class ProjectScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final sl = DependencyInjectionManager.sl;
-    final changes = sl<DataEvents>().stream.where((event) => event.projectId == projectId);
+    final changes = sl<DataEvents>().stream.where((event) => event.affectsProject(projectId));
     return MultiBlocProvider(
       providers: [
         BlocProvider(

@@ -23,6 +23,18 @@ void main() {
       expect(crumbs.last.path, '/dashboard/projects/p1');
     });
 
+    test('adds the open task under its project', () {
+      final crumbs = breadCrumbsFor(
+        '/dashboard/projects/p1/tasks/t1',
+        l10n,
+        const {'p1': 'Alpha'},
+        taskTitles: const {'t1': 'Fix login'},
+      );
+      expect(crumbs.map((c) => c.label), [l10n.dashboard, 'Alpha', 'Fix login']);
+      expect(crumbs.last.path, '/dashboard/projects/p1/tasks/t1');
+      expect(breadCrumbsFor('/dashboard/projects/p1/tasks/t2', l10n, const {}).last.label, l10n.task);
+    });
+
     test('falls back while the project name is unknown', () {
       expect(breadCrumbsFor('/dashboard/projects/p2', l10n, const {}).last.label, l10n.project);
     });

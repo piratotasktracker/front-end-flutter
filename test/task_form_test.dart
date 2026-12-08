@@ -9,7 +9,7 @@ import 'package:front_end_flutter_tracker/data/repository/dashboard/dashboard_re
 import 'package:front_end_flutter_tracker/data/repository/tasks/task_repository.dart';
 import 'package:front_end_flutter_tracker/localization/app_localizations.dart';
 import 'package:front_end_flutter_tracker/presentation/project/project_screen.dart';
-import 'package:front_end_flutter_tracker/presentation/tasks/create_task_dialog.dart';
+import 'package:front_end_flutter_tracker/presentation/tasks/task_form_dialog.dart';
 import 'package:front_end_flutter_tracker/sl.dart';
 import 'package:front_end_flutter_tracker/styles/colors.dart';
 
@@ -48,7 +48,7 @@ Widget _app({String? projectId, Widget body = const SizedBox()}) => MaterialApp(
           children: [
             Builder(
               builder: (context) => TextButton(
-                onPressed: () => showCreateTaskDialog(context, projectId: projectId),
+                onPressed: () => showTaskFormDialog(context, projectId: projectId),
                 child: const Text('open'),
               ),
             ),

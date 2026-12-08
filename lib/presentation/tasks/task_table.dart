@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 import 'package:task_tracker_shared/task_tracker_shared.dart';
 
@@ -6,6 +7,7 @@ import 'package:front_end_flutter_tracker/data/project_titles.dart';
 import 'package:front_end_flutter_tracker/localization/app_localizations.dart';
 import 'package:front_end_flutter_tracker/presentation/tasks/task_data_cell.dart';
 import 'package:front_end_flutter_tracker/presentation/tasks/task_status_chip.dart';
+import 'package:front_end_flutter_tracker/router.dart';
 import 'package:front_end_flutter_tracker/sl.dart';
 import 'package:front_end_flutter_tracker/styles/colors.dart';
 import 'package:front_end_flutter_tracker/styles/typography.dart';
@@ -18,7 +20,7 @@ String formatDateTime(String value) {
 enum _Column { name, status, project, assignee, createdBy, createdAt }
 
 /// Task rows as in the design's tables; [showProject] adds the project column
-/// for lists that span projects.
+/// for lists that span projects. A row opens its task.
 class TaskTable extends StatelessWidget {
   const TaskTable({required this.tasks, this.showProject = true, super.key});
 
@@ -66,6 +68,7 @@ class TaskTable extends StatelessWidget {
           data: Theme.of(context).copyWith(dividerTheme: const DividerThemeData(color: Colors.transparent)),
           child: DataTable(
             border: const TableBorder(),
+            showCheckboxColumn: false,
             dataTextStyle: AppTypography.bodyMedium(),
             columnSpacing: 0,
             horizontalMargin: 0,
@@ -78,7 +81,10 @@ class TaskTable extends StatelessWidget {
             ],
             rows: [
               for (final task in tasks)
-                DataRow(cells: [for (final (column, _, width) in columns) DataCell(cell(task, column, width))]),
+                DataRow(
+                  onSelectChanged: (_) => context.go(AppRoutes.task(task.projectId, task.id)),
+                  cells: [for (final (column, _, width) in columns) DataCell(cell(task, column, width))],
+                ),
             ],
           ),
         );

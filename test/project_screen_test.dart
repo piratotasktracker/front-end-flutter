@@ -8,6 +8,7 @@ import 'package:front_end_flutter_tracker/data/repository/dashboard/dashboard_re
 import 'package:front_end_flutter_tracker/data/repository/tasks/task_repository.dart';
 import 'package:front_end_flutter_tracker/localization/app_localizations.dart';
 import 'package:front_end_flutter_tracker/presentation/project/project_screen.dart';
+import 'package:front_end_flutter_tracker/presentation/reusable_widgets.dart/user_avatar.dart';
 import 'package:front_end_flutter_tracker/presentation/tasks/task_query.dart';
 import 'package:front_end_flutter_tracker/presentation/tasks/task_table.dart';
 import 'package:front_end_flutter_tracker/sl.dart';
@@ -115,6 +116,27 @@ void main() {
       await tester.tap(find.text(l10n.sort_by_name).last);
       await tester.pumpAndSettle();
       expect(top('Alpha task'), lessThan(top('Beta')));
+    });
+
+    testWidgets('folds members beyond ten into a counter', (tester) async {
+      await _setUp();
+      (DependencyInjectionManager.sl<IDashboardRepository>() as FakeDashboardRepository).projects = [
+        Project(
+          id: 'p1',
+          name: 'Alpha',
+          description: '',
+          createdAt: '',
+          updatedAt: '',
+          teamMembers: [
+            for (var i = 0; i < 13; i++) User(id: 'm$i', email: 'm$i@pirato.dev', fullName: 'Member $i', roleId: 'r2'),
+          ],
+        ),
+      ];
+      await tester.pumpWidget(_app());
+      await tester.pumpAndSettle();
+      expect(find.byType(UserAvatar), findsNWidgets(10));
+      expect(find.text('+3'), findsOneWidget);
+      expect(find.text(l10n.team_members(13)), findsOneWidget);
     });
 
     testWidgets('shows an empty project and a failed load with retry', (tester) async {

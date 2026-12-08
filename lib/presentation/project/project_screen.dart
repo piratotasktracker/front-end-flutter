@@ -83,6 +83,8 @@ class _ProjectContent extends StatelessWidget {
 class _ProjectHeader extends StatelessWidget {
   const _ProjectHeader(this.project);
 
+  static const _maxAvatars = 10;
+
   final Project project;
 
   @override
@@ -100,12 +102,24 @@ class _ProjectHeader extends StatelessWidget {
         const SizedBox(height: 12),
         Row(
           children: [
-            for (final member in project.teamMembers)
+            for (final member in project.teamMembers.take(_maxAvatars))
               Padding(
                 padding: const EdgeInsets.only(right: 4),
                 child: Tooltip(message: member.fullName, child: UserAvatar(user: member, size: 24)),
               ),
-            const SizedBox(width: 4),
+            if (project.teamMembers.length > _maxAvatars)
+              Tooltip(
+                message: project.teamMembers.skip(_maxAvatars).map((member) => member.fullName).join('\n'),
+                child: CircleAvatar(
+                  radius: 12,
+                  backgroundColor: colors.mono0012,
+                  child: Text(
+                    '+${project.teamMembers.length - _maxAvatars}',
+                    style: AppTypography.bodySmall(color: colors.mono005),
+                  ),
+                ),
+              ),
+            const SizedBox(width: 8),
             Text(l10n.team_members(project.teamMembers.length), style: AppTypography.bodySmall(color: colors.mono005)),
           ],
         ),

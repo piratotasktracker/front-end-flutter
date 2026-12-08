@@ -10,6 +10,7 @@ import 'package:front_end_flutter_tracker/data/project_titles.dart';
 import 'package:front_end_flutter_tracker/data/repository/activity/activity_repository.dart';
 import 'package:front_end_flutter_tracker/data/repository/auth/auth_repository.dart';
 import 'package:front_end_flutter_tracker/data/repository/auth/auth_repository_interface.dart';
+import 'package:front_end_flutter_tracker/data/repository/comments/comment_repository.dart';
 import 'package:front_end_flutter_tracker/data/repository/dashboard/dashboard_repository.dart';
 import 'package:front_end_flutter_tracker/data/repository/dashboard/dashboard_repository_interface.dart';
 import 'package:front_end_flutter_tracker/data/repository/session/session_repository.dart';
@@ -48,6 +49,9 @@ class DependencyInjectionManager {
     );
     sl.registerLazySingleton<ITaskRepository>(
         () => TaskRepository(apiClient: sl<ApiClient>(), events: sl<DataEvents>(), titles: sl<TaskTitles>()));
+    sl.registerLazySingleton<ICommentRepository>(
+      () => CommentRepository(apiClient: sl<ApiClient>(), events: sl<DataEvents>()),
+    );
     sl.registerLazySingleton<IActivityRepository>(() => ActivityRepository(apiClient: sl<ApiClient>()));
 
     final session = SessionCubit(repository: sl<ISessionRepository>(), prefs: prefs);

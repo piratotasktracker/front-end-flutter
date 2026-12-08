@@ -41,6 +41,17 @@ final class TaskDeleted extends DataEvent {
   bool affectsProject(String projectId) => projectId == this.projectId;
 }
 
+/// A comment added to or removed from a task; the activity feed shows them.
+final class CommentsChanged extends DataEvent {
+  const CommentsChanged({required this.taskId, required this.projectId});
+
+  final String taskId;
+  final String projectId;
+
+  @override
+  bool affectsProject(String projectId) => projectId == this.projectId;
+}
+
 class DataEvents {
   final _controller = StreamController<DataEvent>.broadcast();
 

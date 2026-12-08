@@ -45,6 +45,15 @@ abstract class ApiClient {
   @DELETE('/tasks/{id}')
   Future<ApiMessage> deleteTask(@Path('id') String id);
 
+  @GET('/tasks/{id}/comments')
+  Future<List<Comment>> getComments(@Path('id') String taskId);
+
+  @POST('/tasks/{id}/comments')
+  Future<Comment> addComment(@Path('id') String taskId, @Body() CommentRequest request);
+
+  @DELETE('/tasks/{id}/comments/{commentId}')
+  Future<ApiMessage> deleteComment(@Path('id') String taskId, @Path('commentId') String commentId);
+
   @GET('/projects/{id}/tasks/')
   Future<List<Task>> getProjectTasks(@Path('id') String projectId);
 

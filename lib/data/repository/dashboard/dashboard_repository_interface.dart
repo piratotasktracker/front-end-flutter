@@ -8,6 +8,4 @@ abstract interface class IDashboardRepository {
   Future<ApiResult<Project>> getProject(String id);
 
   Future<ApiResult<ApiMessage>> createProject(ProjectRequest request);
-
-  Future<ApiResult<List<Task>>> getMyTasks();
 }

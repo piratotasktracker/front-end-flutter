@@ -28,7 +28,4 @@ class DashboardRepository implements IDashboardRepository {
   @override
   Future<ApiResult<ApiMessage>> createProject(ProjectRequest request) =>
       guardApi(() => apiClient.createProject(request));
-
-  @override
-  Future<ApiResult<List<Task>>> getMyTasks() => guardApi(apiClient.getMyTasks);
 }

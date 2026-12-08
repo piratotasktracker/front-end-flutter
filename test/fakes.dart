@@ -8,6 +8,7 @@ import 'package:front_end_flutter_tracker/data/repository/activity/activity_repo
 import 'package:front_end_flutter_tracker/data/repository/auth/auth_repository_interface.dart';
 import 'package:front_end_flutter_tracker/data/repository/dashboard/dashboard_repository_interface.dart';
 import 'package:front_end_flutter_tracker/data/repository/session/session_repository.dart';
+import 'package:front_end_flutter_tracker/data/repository/tasks/task_repository.dart';
 
 const admin = User(id: 'u1', email: 'admin@pirato.dev', fullName: 'Admin', roleId: 'r1');
 const adminRole = Role(id: 'r1', name: 'admin', isAdmin: true);
@@ -61,9 +62,45 @@ class FakeDashboardRepository implements IDashboardRepository {
   @override
   Future<ApiResult<ApiMessage>> createProject(ProjectRequest request) async =>
       const ApiSuccess(ApiMessage(result: 'Created', statusCode: 201));
+}
+
+Task task(
+  String id, {
+  String? name,
+  String? status,
+  String projectId = 'p1',
+  String createdAt = '2026-12-07T10:00:00Z',
+  User? assignee,
+}) =>
+    Task(
+      id: id,
+      name: name ?? 'Task $id',
+      description: '',
+      status: status,
+      projectId: projectId,
+      createdById: admin.id,
+      assigneeId: assignee?.id,
+      createdAt: createdAt,
+      updatedAt: createdAt,
+      createdBy: admin,
+      assignee: assignee,
+    );
+
+class FakeTaskRepository implements ITaskRepository {
+  List<Task> tasks = [];
+  ApiMessage? error;
 
   @override
   Future<ApiResult<List<Task>>> getMyTasks() async => const ApiSuccess([]);
+
+  @override
+  Future<ApiResult<List<Task>>> getProjectTasks(String projectId) async {
+    await null;
+    if (error case final error?) {
+      return ApiFailure(error);
+    }
+    return ApiSuccess(tasks.where((t) => t.projectId == projectId).toList());
+  }
 }
 
 class FakeActivityRepository implements IActivityRepository {

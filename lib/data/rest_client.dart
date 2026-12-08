@@ -36,6 +36,15 @@ abstract class ApiClient {
   @POST(ApiRoutes.tasks)
   Future<ApiMessage> createTask(@Body() TaskRequest request);
 
+  @GET('/tasks/{id}')
+  Future<Task> getTask(@Path('id') String id);
+
+  @PUT('/tasks/{id}')
+  Future<ApiMessage> updateTask(@Path('id') String id, @Body() TaskRequest request);
+
+  @DELETE('/tasks/{id}')
+  Future<ApiMessage> deleteTask(@Path('id') String id);
+
   @GET('/projects/{id}/tasks/')
   Future<List<Task>> getProjectTasks(@Path('id') String projectId);
 

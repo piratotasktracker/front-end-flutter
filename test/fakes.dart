@@ -88,12 +88,16 @@ Task task(
     );
 
 class FakeTaskRepository implements ITaskRepository {
-  FakeTaskRepository({this.events});
+  FakeTaskRepository({this.events, this.users = const {}});
 
   final DataEvents? events;
+
+  /// Resolves assignee ids on update.
+  final Map<String, User> users;
   List<Task> tasks = [];
   ApiMessage? error;
   final created = <TaskRequest>[];
+  final updated = <TaskRequest>[];
 
   @override
   Future<ApiResult<List<Task>>> getMyTasks() async => const ApiSuccess([]);
@@ -105,6 +109,53 @@ class FakeTaskRepository implements ITaskRepository {
       return ApiFailure(error);
     }
     return ApiSuccess(tasks.where((t) => t.projectId == projectId).toList());
+  }
+
+  @override
+  Future<ApiResult<Task>> getTask(String id) async {
+    await null;
+    if (error case final error?) {
+      return ApiFailure(error);
+    }
+    final found = tasks.where((t) => t.id == id).firstOrNull;
+    return found == null ? const ApiFailure(ApiMessage(result: 'Task not found', statusCode: 404)) : ApiSuccess(found);
+  }
+
+  @override
+  Future<ApiResult<ApiMessage>> updateTask(Task task, TaskRequest request) async {
+    await null;
+    if (error case final error?) {
+      return ApiFailure(error);
+    }
+    updated.add(request);
+    final index = tasks.indexWhere((t) => t.id == task.id);
+    tasks[index] = Task(
+      id: task.id,
+      name: request.name,
+      description: request.description,
+      status: request.status,
+      projectId: request.projectId,
+      createdById: task.createdById,
+      assigneeId: request.assigneeId,
+      createdAt: task.createdAt,
+      updatedAt: task.updatedAt,
+      createdBy: task.createdBy,
+      assignee: request.assigneeId == null ? null : users[request.assigneeId],
+      linkedTasks: task.linkedTasks,
+    );
+    events?.add(TaskUpdated(taskId: task.id, projectId: request.projectId, previousProjectId: task.projectId));
+    return const ApiSuccess(ApiMessage(result: 'Updated', statusCode: 200));
+  }
+
+  @override
+  Future<ApiResult<ApiMessage>> deleteTask(Task task) async {
+    await null;
+    if (error case final error?) {
+      return ApiFailure(error);
+    }
+    tasks.removeWhere((t) => t.id == task.id);
+    events?.add(TaskDeleted(taskId: task.id, projectId: task.projectId));
+    return const ApiSuccess(ApiMessage(result: 'Deleted', statusCode: 200));
   }
 
   @override
@@ -133,13 +184,17 @@ class FakeActivityRepository implements IActivityRepository {
 }
 
 class FakeSessionRepository implements ISessionRepository {
+  FakeSessionRepository({this.role = adminRole});
+
+  /// The signed-in user's role; its id must stay `r1`.
+  final Role role;
   ApiMessage? error;
 
   @override
   Future<ApiResult<User>> getProfile() async => error == null ? const ApiSuccess(admin) : ApiFailure(error!);
 
   @override
-  Future<ApiResult<List<Role>>> getRoles() async => const ApiSuccess([adminRole]);
+  Future<ApiResult<List<Role>>> getRoles() async => ApiSuccess([role]);
 }
 
 class FakeAuthRepository implements IAuthRepository {

@@ -5,7 +5,7 @@ import 'package:task_tracker_shared/task_tracker_shared.dart';
 import 'package:front_end_flutter_tracker/bloc/session/session_cubit.dart';
 import 'package:front_end_flutter_tracker/localization/app_localizations.dart';
 import 'package:front_end_flutter_tracker/presentation/components/app_button.dart';
-import 'package:front_end_flutter_tracker/presentation/tasks/create_task_dialog.dart';
+import 'package:front_end_flutter_tracker/presentation/tasks/task_form_dialog.dart';
 import 'package:front_end_flutter_tracker/router.dart';
 
 class CreateNewTaskWidget extends StatelessWidget {
@@ -23,7 +23,7 @@ class CreateNewTaskWidget extends StatelessWidget {
     return AppButton.filled(
       label: AppLocalizations.of(context)!.create_new_task,
       size: AppButtonSize.small,
-      onPressed: () => showCreateTaskDialog(context, projectId: AppRoutes.projectIdOf(location)),
+      onPressed: () => showTaskFormDialog(context, projectId: AppRoutes.projectIdOf(location)),
     );
   }
 }

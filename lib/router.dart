@@ -10,6 +10,7 @@ import 'package:front_end_flutter_tracker/presentation/home/home_screen.dart';
 import 'package:front_end_flutter_tracker/presentation/home/section_placeholder_screen.dart';
 import 'package:front_end_flutter_tracker/presentation/login/login_screen.dart';
 import 'package:front_end_flutter_tracker/presentation/project/project_screen.dart';
+import 'package:front_end_flutter_tracker/presentation/tasks/task_screen.dart';
 
 /// Sections of the side pane, in display order. Each one is a branch of the
 /// shell, so switching sections keeps each section's screen and scroll state.
@@ -34,6 +35,8 @@ abstract final class AppRoutes {
   static const components = '/components';
 
   static String project(String id) => '$dashboard/projects/$id';
+
+  static String task(String projectId, String taskId) => '${project(projectId)}/tasks/$taskId';
 
   /// The project id when [location] is a project page.
   static String? projectIdOf(String location) {
@@ -79,6 +82,16 @@ abstract final class AppRouter {
                             final id = state.pathParameters['id']!;
                             return ProjectScreen(key: ValueKey(id), projectId: id);
                           },
+                          routes: [
+                            GoRoute(
+                              path: 'tasks/:taskId',
+                              builder: (context, state) {
+                                final id = state.pathParameters['taskId']!;
+                                return TaskScreen(
+                                    key: ValueKey(id), projectId: state.pathParameters['id']!, taskId: id);
+                              },
+                            ),
+                          ],
                         ),
                     ],
                   ),

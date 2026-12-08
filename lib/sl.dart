@@ -15,6 +15,7 @@ import 'package:front_end_flutter_tracker/data/repository/dashboard/dashboard_re
 import 'package:front_end_flutter_tracker/data/repository/session/session_repository.dart';
 import 'package:front_end_flutter_tracker/data/repository/tasks/task_repository.dart';
 import 'package:front_end_flutter_tracker/data/rest_client.dart';
+import 'package:front_end_flutter_tracker/data/task_titles.dart';
 import 'package:front_end_flutter_tracker/router.dart';
 import 'package:front_end_flutter_tracker/styles/colors.dart';
 import 'package:front_end_flutter_tracker/util/shared_preferences_manager.dart';
@@ -38,6 +39,7 @@ class DependencyInjectionManager {
     ));
     sl.registerSingleton<ProjectTitles>(ProjectTitles());
     sl.registerSingleton<DataEvents>(DataEvents());
+    sl.registerSingleton<TaskTitles>(TaskTitles());
 
     sl.registerLazySingleton<IAuthRepository>(() => AuthRepository(apiClient: sl<ApiClient>()));
     sl.registerLazySingleton<ISessionRepository>(() => SessionRepository(apiClient: sl<ApiClient>()));
@@ -45,12 +47,15 @@ class DependencyInjectionManager {
       () => DashboardRepository(apiClient: sl<ApiClient>(), titles: sl<ProjectTitles>()),
     );
     sl.registerLazySingleton<ITaskRepository>(
-        () => TaskRepository(apiClient: sl<ApiClient>(), events: sl<DataEvents>()));
+        () => TaskRepository(apiClient: sl<ApiClient>(), events: sl<DataEvents>(), titles: sl<TaskTitles>()));
     sl.registerLazySingleton<IActivityRepository>(() => ActivityRepository(apiClient: sl<ApiClient>()));
 
     final session = SessionCubit(repository: sl<ISessionRepository>(), prefs: prefs);
     sl.registerSingleton<SessionCubit>(session);
-    session.stream.where((state) => !state.hasToken).listen((_) => sl<ProjectTitles>().clear());
+    session.stream.where((state) => !state.hasToken).listen((_) {
+      sl<ProjectTitles>().clear();
+      sl<TaskTitles>().clear();
+    });
 
     sl.registerFactory<LoginCubit>(() => LoginCubit(repository: sl<IAuthRepository>(), session: session));
 

@@ -76,5 +76,16 @@
     "unassigned": "Nicht zugewiesen",
     "task_created": "Aufgabe wurde erstellt",
     "select_project": "Projekt auswählen",
-    "no_projects_for_task": "Erstellen Sie zuerst ein Projekt, um Aufgaben hinzuzufügen"
+    "no_projects_for_task": "Erstellen Sie zuerst ein Projekt, um Aufgaben hinzuzufügen",
+    "edit": "Bearbeiten",
+    "save": "Speichern",
+    "delete": "Löschen",
+    "edit_task": "Aufgabe bearbeiten",
+    "delete_task": "Aufgabe löschen",
+    "delete_task_confirm": "„{name}“ löschen? Dies kann nicht rückgängig gemacht werden.",
+    "task_updated": "Aufgabe wurde aktualisiert",
+    "task_deleted": "Aufgabe wurde gelöscht",
+    "no_description": "Keine Beschreibung",
+    "linked_tasks": "Verknüpfte Aufgaben",
+    "updated_at": "Aktualisiert am"
 }

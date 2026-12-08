@@ -152,5 +152,21 @@
     "unassigned": "Unassigned",
     "task_created": "Task has been created",
     "select_project": "Select a project",
-    "no_projects_for_task": "Create a project first to add tasks to it"
+    "no_projects_for_task": "Create a project first to add tasks to it",
+    "edit": "Edit",
+    "save": "Save",
+    "delete": "Delete",
+    "edit_task": "Edit task",
+    "delete_task": "Delete task",
+    "delete_task_confirm": "Delete “{name}”? This cannot be undone.",
+    "@delete_task_confirm": {
+        "placeholders": {
+            "name": {}
+        }
+    },
+    "task_updated": "Task has been updated",
+    "task_deleted": "Task has been deleted",
+    "no_description": "No description",
+    "linked_tasks": "Linked tasks",
+    "updated_at": "Updated at"
 }

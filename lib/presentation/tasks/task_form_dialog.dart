@@ -2,9 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:task_tracker_shared/task_tracker_shared.dart';
 
-import 'package:front_end_flutter_tracker/bloc/create_task/create_task_cubit.dart';
 import 'package:front_end_flutter_tracker/bloc/load_cubit.dart';
 import 'package:front_end_flutter_tracker/bloc/projects/projects_cubit.dart';
+import 'package:front_end_flutter_tracker/bloc/task_form/task_form_cubit.dart';
 import 'package:front_end_flutter_tracker/data/repository/dashboard/dashboard_repository_interface.dart';
 import 'package:front_end_flutter_tracker/data/repository/tasks/task_repository.dart';
 import 'package:front_end_flutter_tracker/localization/app_localizations.dart';
@@ -16,42 +16,47 @@ import 'package:front_end_flutter_tracker/presentation/reusable_widgets.dart/use
 import 'package:front_end_flutter_tracker/presentation/tasks/task_status_chip.dart';
 import 'package:front_end_flutter_tracker/sl.dart';
 
-/// Opens the "New task" dialog with [projectId] preselected and shows a
-/// toast once the task is created. Returns whether it was.
-Future<bool> showCreateTaskDialog(BuildContext context, {String? projectId}) async {
+/// Opens the task form: "New task" with [projectId] preselected, or "Edit
+/// task" for [task]. Shows a toast and returns the saved request on success.
+Future<TaskRequest?> showTaskFormDialog(BuildContext context, {String? projectId, Task? task}) async {
   final sl = DependencyInjectionManager.sl;
-  final created = await showDialog<bool>(
+  final saved = await showDialog<TaskRequest>(
     context: context,
     barrierColor: AppDialog.barrierColor,
     builder: (_) => MultiBlocProvider(
       providers: [
         BlocProvider(create: (_) => ProjectsCubit(repository: sl<IDashboardRepository>())..load()),
-        BlocProvider(create: (_) => CreateTaskCubit(repository: sl<ITaskRepository>())),
+        BlocProvider(create: (_) => TaskFormCubit(repository: sl<ITaskRepository>(), task: task)),
       ],
-      child: CreateTaskDialog(projectId: projectId),
+      child: TaskFormDialog(projectId: task?.projectId ?? projectId, task: task),
     ),
   );
-  if (created == true && context.mounted) {
-    AppToast.show(context, AppLocalizations.of(context)!.task_created);
+  if (saved != null && context.mounted) {
+    final l10n = AppLocalizations.of(context)!;
+    AppToast.show(context, task == null ? l10n.task_created : l10n.task_updated);
   }
-  return created ?? false;
+  return saved;
 }
 
-class CreateTaskDialog extends StatefulWidget {
-  const CreateTaskDialog({this.projectId, super.key});
+class TaskFormDialog extends StatefulWidget {
+  const TaskFormDialog({this.projectId, this.task, super.key});
 
   final String? projectId;
 
+  /// Edited task; null creates a new one.
+  final Task? task;
+
   @override
-  State<CreateTaskDialog> createState() => _CreateTaskDialogState();
+  State<TaskFormDialog> createState() => _TaskFormDialogState();
 }
 
-class _CreateTaskDialogState extends State<CreateTaskDialog> {
-  final _name = TextEditingController();
-  final _description = TextEditingController();
+class _TaskFormDialogState extends State<TaskFormDialog> {
+  late final _name = TextEditingController(text: widget.task?.name);
+  late final _description = TextEditingController(text: widget.task?.description);
   late String? _projectId = widget.projectId;
-  String? _assigneeId;
-  String _status = taskStatuses.first;
+  late String? _assigneeId = widget.task?.assigneeId;
+  late String _status = widget.task?.status ?? taskStatuses.first;
+  TaskRequest? _submitted;
 
   @override
   void dispose() {
@@ -60,13 +65,18 @@ class _CreateTaskDialogState extends State<CreateTaskDialog> {
     super.dispose();
   }
 
-  void _submit() => context.read<CreateTaskCubit>().submit(TaskRequest(
-        name: _name.text.trim(),
-        description: _description.text.trim(),
-        projectId: _projectId!,
-        status: _status,
-        assigneeId: _assigneeId,
-      ));
+  void _submit() {
+    final request = TaskRequest(
+      name: _name.text.trim(),
+      description: _description.text.trim(),
+      projectId: _projectId!,
+      status: _status,
+      assigneeId: _assigneeId,
+      linkedTasks: [for (final linked in widget.task?.linkedTasks ?? const <TaskSummary>[]) linked.id],
+    );
+    _submitted = request;
+    context.read<TaskFormCubit>().submit(request);
+  }
 
   void _selectProject(String id, List<Project> projects) {
     final members = projects.firstWhere((p) => p.id == id).teamMembers;
@@ -81,23 +91,25 @@ class _CreateTaskDialogState extends State<CreateTaskDialog> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
+    final editing = widget.task != null;
     final projectsState = context.watch<ProjectsCubit>().state;
     final projects = projectsState is Loaded<List<Project>> ? projectsState.data : const <Project>[];
     final project = projects.where((p) => p.id == _projectId).firstOrNull;
-    return BlocConsumer<CreateTaskCubit, CreateTaskState>(
+    // Keep a current status the list does not know, e.g. one set elsewhere.
+    final statuses = [...taskStatuses, if (!taskStatuses.contains(_status)) _status];
+    return BlocConsumer<TaskFormCubit, TaskFormState>(
       listener: (context, state) {
-        if (state.status == CreateTaskStatus.created) {
-          Navigator.of(context).pop(true);
+        if (state.status == TaskFormStatus.saved) {
+          Navigator.of(context).pop(_submitted);
         }
       },
       builder: (context, state) {
-        final submitting = state.status != CreateTaskStatus.editing;
-        final editable = !submitting;
+        final editable = state.status == TaskFormStatus.editing;
         return AppDialog.form(
-          title: l10n.new_task,
+          title: editing ? l10n.edit_task : l10n.new_task,
           size: AppDialogSize.large,
-          submitLabel: l10n.create,
-          submitting: submitting,
+          submitLabel: editing ? l10n.save : l10n.create,
+          submitting: !editable,
           errorText:
               state.error?.result ?? (projectsState is LoadFailed<List<Project>> ? projectsState.error.result : null),
           onSubmit: _submit,
@@ -117,7 +129,7 @@ class _CreateTaskDialogState extends State<CreateTaskDialog> {
               controller: _name,
               label: l10n.task_name,
               isRequired: true,
-              autofocus: true,
+              autofocus: !editing,
               enabled: editable,
               textInputAction: TextInputAction.next,
               validator: (value) => (value ?? '').trim().isEmpty ? l10n.cannot_be_empty : null,
@@ -131,11 +143,7 @@ class _CreateTaskDialogState extends State<CreateTaskDialog> {
                     label: l10n.assignee,
                     value: _assigneeId,
                     enabled: editable && project != null,
-                    items: [
-                      AppSelectItem(null, l10n.unassigned),
-                      for (final member in project?.teamMembers ?? const <User>[])
-                        AppSelectItem(member.id, member.fullName, leading: UserAvatar(user: member, size: 20)),
-                    ],
+                    items: assigneeItems(l10n, project?.teamMembers ?? const [], current: widget.task?.assignee),
                     onChanged: (id) => setState(() => _assigneeId = id),
                   ),
                 ),
@@ -145,10 +153,7 @@ class _CreateTaskDialogState extends State<CreateTaskDialog> {
                     label: l10n.status,
                     value: _status,
                     enabled: editable,
-                    items: [
-                      for (final status in taskStatuses)
-                        AppSelectItem(status, status, child: TaskStatusChip(status: status)),
-                    ],
+                    items: statusItems(statuses),
                     onChanged: (status) => setState(() => _status = status),
                   ),
                 ),
@@ -160,3 +165,14 @@ class _CreateTaskDialogState extends State<CreateTaskDialog> {
     );
   }
 }
+
+/// "Unassigned" and the [team]; [current] is kept when it is not in the team.
+List<AppSelectItem<String?>> assigneeItems(AppLocalizations l10n, List<User> team, {User? current}) => [
+      AppSelectItem(null, l10n.unassigned),
+      for (final member in [...team, if (current != null && !team.any((m) => m.id == current.id)) current])
+        AppSelectItem(member.id, member.fullName, leading: UserAvatar(user: member, size: 20)),
+    ];
+
+List<AppSelectItem<String>> statusItems(List<String> statuses) => [
+      for (final status in statuses) AppSelectItem(status, status, child: TaskStatusChip(status: status)),
+    ];

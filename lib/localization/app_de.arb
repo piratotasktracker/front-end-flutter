@@ -58,5 +58,10 @@
     "activity_project_created": "{actor} hat das Projekt {project} erstellt",
     "activity_project_updated": "{actor} hat das Projekt {project} aktualisiert",
     "activity_member_added": "{actor} hat {member} zu {project} hinzugefügt",
-    "activity_unknown": "{actor} hat etwas geändert"
+    "activity_unknown": "{actor} hat etwas geändert",
+    "ok": "OK",
+    "yes": "Ja",
+    "close": "Schließen",
+    "select_date": "Datum auswählen",
+    "select_period": "Zeitraum auswählen"
 }

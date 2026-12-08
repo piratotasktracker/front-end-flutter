@@ -7,6 +7,8 @@ import 'package:flutter_svg/svg.dart';
 import 'package:front_end_flutter_tracker/styles/colors.dart';
 import 'package:front_end_flutter_tracker/styles/typography.dart';
 import 'package:front_end_flutter_tracker/bloc/session/session_cubit.dart';
+import 'package:front_end_flutter_tracker/presentation/components/app_button.dart';
+import 'package:front_end_flutter_tracker/presentation/components/app_dialog.dart';
 import 'package:front_end_flutter_tracker/sl.dart';
 
 class ProfileWidget extends StatelessWidget {
@@ -96,10 +98,10 @@ class ProfileWidget extends StatelessWidget {
           } else if (state.status == SessionStatus.loading) {
             return const SizedBox.square(dimension: 24, child: CircularProgressIndicator(strokeWidth: 2));
           } else {
-            return IconButton(
+            return AppIconButton(
+              icon: 'user-gear-fill',
               tooltip: AppLocalizations.of(context)!.retry,
               onPressed: context.read<SessionCubit>().load,
-              icon: SvgPicture.asset('assets/svg/user-gear-fill.svg', height: 32, width: 32),
             );
           }
         },
@@ -107,31 +109,19 @@ class ProfileWidget extends StatelessWidget {
     );
   }
 
-  void showLogoutDialog(BuildContext context) {
-    showDialog(
-      context: context,
-      builder: (context) => AlertDialog(
-        title: Text(AppLocalizations.of(context)!.log_out),
-        content: Text(AppLocalizations.of(context)!.sure_log_out),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(context).pop(),
-            child: Text(AppLocalizations.of(context)!.cancel),
-          ),
-          TextButton(
-            onPressed: () {
-              final messenger = ScaffoldMessenger.of(context);
-              final message = AppLocalizations.of(context)!.logged_out;
-              Navigator.of(context).pop();
-              // The router sends signed-out users to the login screen.
-              context.read<SessionCubit>().signOut();
-              messenger.showSnackBar(SnackBar(content: Text(message)));
-            },
-            child: Text(AppLocalizations.of(context)!.log_out),
-          ),
-        ],
-      ),
+  Future<void> showLogoutDialog(BuildContext context) async {
+    final l10n = AppLocalizations.of(context)!;
+    final messenger = ScaffoldMessenger.of(context);
+    final session = context.read<SessionCubit>();
+    final confirmed = await AppDialog.show<bool>(
+      context,
+      AppDialog.confirm(title: l10n.log_out, message: l10n.sure_log_out, confirmLabel: l10n.log_out),
     );
+    if (confirmed == true) {
+      // The router sends signed-out users to the login screen.
+      await session.signOut();
+      messenger.showSnackBar(SnackBar(content: Text(l10n.logged_out)));
+    }
   }
 }
 

@@ -58,5 +58,10 @@
     "activity_project_created": "{actor} создал(а) проект {project}",
     "activity_project_updated": "{actor} изменил(а) проект {project}",
     "activity_member_added": "{actor} добавил(а) {member} в {project}",
-    "activity_unknown": "{actor} внёс(ла) изменение"
+    "activity_unknown": "{actor} внёс(ла) изменение",
+    "ok": "ОК",
+    "yes": "Да",
+    "close": "Закрыть",
+    "select_date": "Выбор даты",
+    "select_period": "Выбор периода"
 }

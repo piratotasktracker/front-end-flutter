@@ -9,6 +9,7 @@ import 'package:front_end_flutter_tracker/data/project_titles.dart';
 import 'package:front_end_flutter_tracker/data/repository/activity/activity_repository.dart';
 import 'package:front_end_flutter_tracker/data/repository/dashboard/dashboard_repository_interface.dart';
 import 'package:front_end_flutter_tracker/main.dart';
+import 'package:front_end_flutter_tracker/presentation/components/app_button.dart';
 import 'package:front_end_flutter_tracker/presentation/dashboard/dashboard_screen.dart';
 import 'package:front_end_flutter_tracker/presentation/home/section_placeholder_screen.dart';
 import 'package:front_end_flutter_tracker/presentation/login/login_screen.dart';
@@ -58,9 +59,9 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.byType(LoginScreen), findsOneWidget);
 
-    await tester.enterText(find.byType(TextFormField).at(0), 'admin@pirato.dev');
-    await tester.enterText(find.byType(TextFormField).at(1), 'secret');
-    await tester.tap(find.byType(ElevatedButton));
+    await tester.enterText(find.byType(TextField).at(0), 'admin@pirato.dev');
+    await tester.enterText(find.byType(TextField).at(1), 'secret');
+    await tester.tap(find.widgetWithText(AppButton, 'Login'));
     await tester.pumpAndSettle();
 
     expect(find.byType(DashboardScreen), findsOneWidget);

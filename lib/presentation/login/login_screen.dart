@@ -3,6 +3,8 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 
 import 'package:front_end_flutter_tracker/bloc/login/login_cubit.dart';
 import 'package:front_end_flutter_tracker/localization/app_localizations.dart';
+import 'package:front_end_flutter_tracker/presentation/components/app_button.dart';
+import 'package:front_end_flutter_tracker/presentation/components/app_text_field.dart';
 import 'package:front_end_flutter_tracker/presentation/login/widgets/login_app_bar.dart';
 import 'package:front_end_flutter_tracker/sl.dart';
 import 'package:front_end_flutter_tracker/styles/typography.dart';
@@ -68,12 +70,12 @@ class _LoginFormState extends State<_LoginForm> {
               const SizedBox(height: 13),
               Text(l10n.login_headline, textAlign: TextAlign.center, style: AppTypography.titleSmall()),
               const SizedBox(height: 67),
-              TextFormField(
+              AppTextField(
                 controller: _email,
+                label: l10n.email,
                 keyboardType: TextInputType.emailAddress,
                 autofillHints: const [AutofillHints.email],
                 textInputAction: TextInputAction.next,
-                decoration: InputDecoration(border: const OutlineInputBorder(), labelText: l10n.email),
                 validator: (value) {
                   final email = value?.trim() ?? '';
                   if (email.isEmpty) {
@@ -82,13 +84,13 @@ class _LoginFormState extends State<_LoginForm> {
                   return _emailPattern.hasMatch(email) ? null : l10n.please_enter_valid_email;
                 },
               ),
-              const SizedBox(height: 10),
-              TextFormField(
+              const SizedBox(height: 12),
+              AppTextField(
                 controller: _password,
+                label: l10n.password,
                 obscureText: true,
                 autofillHints: const [AutofillHints.password],
-                decoration: InputDecoration(border: const OutlineInputBorder(), labelText: l10n.password),
-                onFieldSubmitted: (_) => _submit(),
+                onSubmitted: (_) => _submit(),
                 validator: (value) {
                   if (value == null || value.isEmpty) {
                     return l10n.password_not_absent;
@@ -96,23 +98,24 @@ class _LoginFormState extends State<_LoginForm> {
                   return value.length < 3 ? l10n.password_3_characters : null;
                 },
               ),
-              const SizedBox(height: 10),
+              const SizedBox(height: 24),
               BlocConsumer<LoginCubit, ILoginState>(
                 listener: (context, state) {
                   if (state is LoginErrorState) {
                     ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(state.error.result)));
                   }
                 },
-                builder: (context, state) => ElevatedButton(
-                  onPressed: state is LoginLoadingState ? null : _submit,
-                  child: state is LoginLoadingState
-                      ? const SizedBox.square(dimension: 20, child: CircularProgressIndicator(strokeWidth: 2))
-                      : Text(l10n.login),
+                builder: (context, state) => AppButton.filled(
+                  label: l10n.login,
+                  size: AppButtonSize.large,
+                  expand: true,
+                  loading: state is LoginLoadingState,
+                  onPressed: _submit,
                 ),
               ),
-              const SizedBox(height: 10),
+              const SizedBox(height: 8),
               // Password recovery has no backend endpoint yet.
-              TextButton(onPressed: null, child: Text(l10n.forgot_password)),
+              AppButton.text(label: l10n.forgot_password, onPressed: null, expand: true),
             ],
           ),
         ),

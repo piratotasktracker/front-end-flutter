@@ -4,6 +4,7 @@ import 'package:task_tracker_shared/task_tracker_shared.dart';
 
 import 'package:front_end_flutter_tracker/bloc/session/session_cubit.dart';
 import 'package:front_end_flutter_tracker/localization/app_localizations.dart';
+import 'package:front_end_flutter_tracker/presentation/components/app_button.dart';
 
 class CreateNewTaskWidget extends StatelessWidget {
   const CreateNewTaskWidget({super.key});
@@ -11,11 +12,13 @@ class CreateNewTaskWidget extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final allowed = context.select((SessionCubit session) => session.state.can(Permission.canCreateTasks));
-    return SizedBox(
-      height: 32,
-      width: 200,
-      child:
-          allowed ? ElevatedButton(onPressed: () {}, child: Text(AppLocalizations.of(context)!.create_new_task)) : null,
+    if (!allowed) {
+      return const SizedBox.shrink();
+    }
+    return AppButton.filled(
+      label: AppLocalizations.of(context)!.create_new_task,
+      size: AppButtonSize.small,
+      onPressed: () {},
     );
   }
 }

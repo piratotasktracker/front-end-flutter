@@ -1,9 +1,10 @@
 import 'dart:async';
 
-import 'package:flutter/widgets.dart';
+import 'package:flutter/foundation.dart';
 import 'package:go_router/go_router.dart';
 
 import 'package:front_end_flutter_tracker/bloc/session/session_cubit.dart';
+import 'package:front_end_flutter_tracker/presentation/components/component_gallery.dart';
 import 'package:front_end_flutter_tracker/presentation/dashboard/dashboard_screen.dart';
 import 'package:front_end_flutter_tracker/presentation/home/home_screen.dart';
 import 'package:front_end_flutter_tracker/presentation/home/section_placeholder_screen.dart';
@@ -29,6 +30,9 @@ abstract final class AppRoutes {
   static const login = '/login';
   static const dashboard = '/dashboard';
 
+  /// Debug builds only.
+  static const components = '/components';
+
   static String project(String id) => '$dashboard/projects/$id';
 }
 
@@ -37,6 +41,9 @@ abstract final class AppRouter {
         initialLocation: AppRoutes.dashboard,
         refreshListenable: _SignedInListenable(session),
         redirect: (context, state) {
+          if (state.matchedLocation == AppRoutes.components) {
+            return null;
+          }
           final atLogin = state.matchedLocation == AppRoutes.login;
           if (!session.state.hasToken) {
             return atLogin ? null : AppRoutes.login;
@@ -47,6 +54,7 @@ abstract final class AppRouter {
           GoRoute(path: '/', redirect: (_, __) => AppRoutes.dashboard),
           GoRoute(path: '/home', redirect: (_, __) => AppRoutes.dashboard),
           GoRoute(path: AppRoutes.login, builder: (context, state) => const LoginScreen()),
+          if (kDebugMode) GoRoute(path: AppRoutes.components, builder: (context, state) => const ComponentGallery()),
           StatefulShellRoute.indexedStack(
             builder: (context, state, shell) => HomeScreen(shell: shell, location: state.uri.path),
             branches: [

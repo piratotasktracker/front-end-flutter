@@ -134,5 +134,10 @@
         "placeholders": {
             "actor": {}
         }
-    }
+    },
+    "ok": "OK",
+    "yes": "Yes",
+    "close": "Close",
+    "select_date": "Date selection",
+    "select_period": "Period selection"
 }

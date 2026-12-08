@@ -34,6 +34,12 @@ abstract final class AppRoutes {
   static const components = '/components';
 
   static String project(String id) => '$dashboard/projects/$id';
+
+  /// The project id when [location] is a project page.
+  static String? projectIdOf(String location) {
+    final segments = Uri.parse(location).pathSegments;
+    return segments.length >= 3 && '/${segments[0]}' == dashboard && segments[1] == 'projects' ? segments[2] : null;
+  }
 }
 
 abstract final class AppRouter {

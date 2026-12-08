@@ -7,10 +7,20 @@ import 'package:front_end_flutter_tracker/bloc/activity/activity_cubit.dart';
 import 'package:front_end_flutter_tracker/bloc/load_cubit.dart';
 import 'package:front_end_flutter_tracker/bloc/projects/projects_cubit.dart';
 import 'package:front_end_flutter_tracker/bloc/session/session_cubit.dart';
+import 'package:front_end_flutter_tracker/data/api_result.dart';
 import 'package:front_end_flutter_tracker/util/shared_preferences_manager.dart';
 import 'package:task_tracker_shared/task_tracker_shared.dart';
 
 import 'fakes.dart';
+
+class ProjectsReloadingCubit extends LoadCubit<List<Project>> {
+  ProjectsReloadingCubit(this.repository, Stream<Object?> events) : super(reloadOn: events);
+
+  final FakeDashboardRepository repository;
+
+  @override
+  Future<ApiResult<List<Project>>> fetch() => repository.getProjects();
+}
 
 void main() {
   group('LoadCubit', () {
@@ -19,6 +29,20 @@ void main() {
       await cubit.load();
       expect(cubit.state, isA<Loaded<List<Project>>>());
       expect((cubit.state as Loaded<List<Project>>).data.single.name, 'Alpha');
+    });
+
+    test('reloads on each event of reloadOn and stops after close', () async {
+      final repository = FakeDashboardRepository();
+      final events = StreamController<Object?>.broadcast();
+      final cubit = ProjectsReloadingCubit(repository, events.stream);
+      await cubit.load();
+      events.add(null);
+      await pumpEventQueue();
+      expect(repository.projectCalls, 2);
+      await cubit.close();
+      events.add(null);
+      await pumpEventQueue();
+      expect(repository.projectCalls, 2);
     });
 
     test('shares one request between concurrent loads', () async {

@@ -6,6 +6,7 @@ import 'package:front_end_flutter_tracker/bloc/activity/activity_cubit.dart';
 import 'package:front_end_flutter_tracker/bloc/my_tasks/my_tasks_cubit.dart';
 import 'package:front_end_flutter_tracker/bloc/projects/projects_cubit.dart';
 import 'package:front_end_flutter_tracker/bloc/session/session_cubit.dart';
+import 'package:front_end_flutter_tracker/data/data_events.dart';
 import 'package:front_end_flutter_tracker/data/repository/activity/activity_repository.dart';
 import 'package:front_end_flutter_tracker/data/repository/dashboard/dashboard_repository_interface.dart';
 import 'package:front_end_flutter_tracker/data/repository/tasks/task_repository.dart';
@@ -30,8 +31,13 @@ class DashboardScreen extends StatelessWidget {
     return MultiBlocProvider(
       providers: [
         BlocProvider(create: (_) => ProjectsCubit(repository: sl<IDashboardRepository>())..load()),
-        BlocProvider(create: (_) => MyTasksCubit(repository: sl<ITaskRepository>())..load()),
-        BlocProvider(create: (_) => ActivityCubit(repository: sl<IActivityRepository>())..load()),
+        BlocProvider(
+          create: (_) => MyTasksCubit(repository: sl<ITaskRepository>(), reloadOn: sl<DataEvents>().stream)..load(),
+        ),
+        BlocProvider(
+          create: (_) =>
+              ActivityCubit(repository: sl<IActivityRepository>(), reloadOn: sl<DataEvents>().stream)..load(),
+        ),
       ],
       child: LayoutBuilder(
         builder: (context, constraints) => Row(

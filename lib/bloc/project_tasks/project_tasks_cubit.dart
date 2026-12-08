@@ -5,7 +5,7 @@ import 'package:front_end_flutter_tracker/data/api_result.dart';
 import 'package:front_end_flutter_tracker/data/repository/tasks/task_repository.dart';
 
 class ProjectTasksCubit extends LoadCubit<List<Task>> {
-  ProjectTasksCubit({required this.repository, required this.projectId});
+  ProjectTasksCubit({required this.repository, required this.projectId, super.reloadOn});
 
   final ITaskRepository repository;
   final String projectId;

@@ -10,6 +10,7 @@ import 'package:front_end_flutter_tracker/data/repository/activity/activity_repo
 import 'package:front_end_flutter_tracker/data/repository/dashboard/dashboard_repository_interface.dart';
 import 'package:front_end_flutter_tracker/localization/app_localizations.dart';
 import 'package:front_end_flutter_tracker/presentation/activity/activity_panel.dart';
+import 'package:front_end_flutter_tracker/presentation/components/app_button.dart';
 import 'package:front_end_flutter_tracker/presentation/dashboard/widgets/my_tasks/my_tasks_widget.dart';
 import 'package:front_end_flutter_tracker/presentation/dashboard/widgets/projects/create_project_dialog.dart';
 import 'package:front_end_flutter_tracker/presentation/dashboard/widgets/projects/projects_widget.dart';
@@ -79,9 +80,10 @@ class _DashboardContent extends StatelessWidget {
                 Text(l10n.projects, style: AppTypography.titleLarge()),
                 const SizedBox(width: 16),
                 if (creatorId != null)
-                  OutlinedButton(
+                  AppButton.outlined(
+                    label: l10n.create,
+                    size: AppButtonSize.small,
                     onPressed: () => _createProject(context, creatorId),
-                    child: Text(l10n.create),
                   ),
               ],
             ),

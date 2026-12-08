@@ -1,11 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:front_end_flutter_tracker/localization/app_localizations.dart';
+import 'package:front_end_flutter_tracker/presentation/components/app_button.dart';
 
 import 'package:flutter_svg/svg.dart';
 
 import 'package:front_end_flutter_tracker/sl.dart';
 import 'package:front_end_flutter_tracker/styles/colors.dart';
-import 'package:front_end_flutter_tracker/styles/typography.dart';
 
 class LoginAppBar extends StatelessWidget implements PreferredSizeWidget {
   const LoginAppBar({super.key});
@@ -37,32 +37,14 @@ class LoginAppBar extends StatelessWidget implements PreferredSizeWidget {
       ),
       centerTitle: false,
       actions: [
-        TextButton(
-            style: TextButton.styleFrom(
-                textStyle: AppTypography.labelMedium(color: DependencyInjectionManager.sl<IAppColorScheme>().mono0014)),
-            onPressed: () {},
-            child: Text(
-              AppLocalizations.of(context)!.about,
-            )),
-        TextButton(
-            style: TextButton.styleFrom(
-                textStyle: AppTypography.labelMedium(color: DependencyInjectionManager.sl<IAppColorScheme>().mono0014)),
-            onPressed: () {},
-            child: Text(AppLocalizations.of(context)!.downloads)),
-        TextButton(
-            style: TextButton.styleFrom(
-                textStyle: AppTypography.labelMedium(color: DependencyInjectionManager.sl<IAppColorScheme>().mono0014)),
-            onPressed: () {},
-            child: Text(
-              AppLocalizations.of(context)!.recources,
-            )),
-        TextButton(
-            style: TextButton.styleFrom(
-                textStyle: AppTypography.labelMedium(color: DependencyInjectionManager.sl<IAppColorScheme>().mono0014)),
-            onPressed: () {},
-            child: Text(
-              AppLocalizations.of(context)!.why_pirato,
-            )),
+        for (final label in [
+          AppLocalizations.of(context)!.about,
+          AppLocalizations.of(context)!.downloads,
+          AppLocalizations.of(context)!.recources,
+          AppLocalizations.of(context)!.why_pirato
+        ])
+          AppButton.text(label: label, size: AppButtonSize.small, onPressed: () {}),
+        const SizedBox(width: 16),
       ],
     );
   }

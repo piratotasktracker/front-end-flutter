@@ -32,6 +32,107 @@
     "assignee": "Assignee",
     "created_at": "Created at",
     "created_by": "Created by",
-    "my_tasks": "My tasks"
-    
+    "my_tasks": "My tasks",
+    "create": "Create",
+    "activity": "Activity",
+    "no_activity": "Nothing has happened yet",
+    "no_projects": "No projects yet",
+    "no_tasks": "No tasks assigned to you",
+    "coming_soon": "This section is coming soon",
+    "retry": "Retry",
+    "project": "Project",
+    "create_project": "Create new project",
+    "project_name": "Name",
+    "description": "Description",
+    "cannot_be_empty": "Can not be empty",
+    "deleted_user": "Deleted user",
+    "no_status": "no status",
+    "team_members": "{count, plural, =0{No members} =1{1 member} other{{count} members}}",
+    "@team_members": {
+        "placeholders": {
+            "count": {
+                "type": "int"
+            }
+        }
+    },
+    "activity_comment": "{actor} in {task}:",
+    "@activity_comment": {
+        "placeholders": {
+            "actor": {},
+            "task": {}
+        }
+    },
+    "activity_task_created": "{actor} created {task}",
+    "@activity_task_created": {
+        "placeholders": {
+            "actor": {},
+            "task": {}
+        }
+    },
+    "activity_task_assigned": "{actor} assigned {task} to {assignee}",
+    "@activity_task_assigned": {
+        "placeholders": {
+            "actor": {},
+            "task": {},
+            "assignee": {}
+        }
+    },
+    "activity_task_unassigned": "{actor} unassigned {task}",
+    "@activity_task_unassigned": {
+        "placeholders": {
+            "actor": {},
+            "task": {}
+        }
+    },
+    "activity_task_status": "{actor} moved {task} from {from} to {to}",
+    "@activity_task_status": {
+        "placeholders": {
+            "actor": {},
+            "task": {},
+            "from": {},
+            "to": {}
+        }
+    },
+    "activity_task_updated": "{actor} updated {task}",
+    "@activity_task_updated": {
+        "placeholders": {
+            "actor": {},
+            "task": {}
+        }
+    },
+    "activity_task_deleted": "{actor} deleted {task}",
+    "@activity_task_deleted": {
+        "placeholders": {
+            "actor": {},
+            "task": {}
+        }
+    },
+    "activity_project_created": "{actor} created project {project}",
+    "@activity_project_created": {
+        "placeholders": {
+            "actor": {},
+            "project": {}
+        }
+    },
+    "activity_project_updated": "{actor} updated project {project}",
+    "@activity_project_updated": {
+        "placeholders": {
+            "actor": {},
+            "project": {}
+        }
+    },
+    "activity_member_added": "{actor} added {member} to {project}",
+    "@activity_member_added": {
+        "placeholders": {
+            "actor": {},
+            "member": {},
+            "project": {}
+        }
+    },
+    "activity_unknown": "{actor} made a change",
+    "@activity_unknown": {
+        "placeholders": {
+            "actor": {}
+        }
+    }
 }

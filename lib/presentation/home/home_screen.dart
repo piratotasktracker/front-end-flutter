@@ -1,73 +1,43 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:front_end_flutter_tracker/bloc/bread_crumbs/bread_crumbs_cubit.dart';
-import 'package:front_end_flutter_tracker/bloc/profile_cubit/profile_cubit.dart';
+import 'package:go_router/go_router.dart';
+
 import 'package:front_end_flutter_tracker/presentation/home/widgets/home_app_bar.dart';
 import 'package:front_end_flutter_tracker/presentation/home/widgets/home_side_pane.dart';
-import 'package:front_end_flutter_tracker/sl.dart';
 
+/// Shell of every signed-in screen: side pane, app bar and the current
+/// section's navigator.
 class HomeScreen extends StatelessWidget {
+  const HomeScreen({required this.shell, required this.location, super.key});
 
-  final Widget child;
+  /// Windows at least this wide show the side pane with labels.
+  static const expandedPaneBreakpoint = 1280.0;
 
-  const HomeScreen({
-    required this.child,
-    super.key
-  });
+  final StatefulNavigationShell shell;
+  final String location;
+
+  void _openSection(int index) {
+    // Tapping the current section again returns to its first screen.
+    shell.goBranch(index, initialLocation: index == shell.currentIndex);
+  }
 
   @override
   Widget build(BuildContext context) {
-    return MultiBlocProvider(
-      providers: [
-        BlocProvider<BreadCrumbsCubit>(
-          create: (context) => DependencyInjectionManager.sl<BreadCrumbsCubit>(),
-        ),
-        BlocProvider<ProfileCubit>(
-          create: (context) => DependencyInjectionManager.sl<ProfileCubit>()..getProfile(),
-        ),
-      ],
-      child: LayoutBuilder(
-        builder: (context, constraints) {
-          return _HomePrimarySizeScreen(
-            child: child,
-          );
-        }
+    return LayoutBuilder(
+      builder: (context, constraints) => Row(
+        children: [
+          HomeSidePane(
+            expanded: constraints.maxWidth >= expandedPaneBreakpoint,
+            selectedIndex: shell.currentIndex,
+            onSelected: _openSection,
+          ),
+          Expanded(
+            child: Scaffold(
+              appBar: HomeAppBar(location: location),
+              body: shell,
+            ),
+          ),
+        ],
       ),
     );
   }
-
-}
-
-class _HomePrimarySizeScreen extends StatelessWidget{
-
-  final Widget child;
-
-  const _HomePrimarySizeScreen({
-    required this.child,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    final width = MediaQuery.of(context).size.width - 300;
-    final double paneWidth = width - 724 >= 300 ? 300 : width - 724 >= 72 ? width - 724 : 72;
-    return Row(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        HomeSidePane(width: paneWidth),
-        Expanded(
-          child: ConstrainedBox(
-            constraints: BoxConstraints(
-              minWidth: 724,
-              maxWidth: width - paneWidth > 724 ? width - paneWidth : 724
-            ),
-            child: Scaffold(
-              appBar: const HomeAppBar(),
-              body: child,
-            ),
-          ),
-        ),
-      ],
-    );
-  }
-
 }

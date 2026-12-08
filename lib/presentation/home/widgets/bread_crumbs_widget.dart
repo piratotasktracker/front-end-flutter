@@ -1,96 +1,64 @@
 import 'package:flutter/material.dart';
-
-import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:flutter_breadcrumb/flutter_breadcrumb.dart';
 import 'package:go_router/go_router.dart';
 
-import 'package:front_end_flutter_tracker/bloc/bread_crumbs/bread_crumbs_cubit.dart';
-import 'package:front_end_flutter_tracker/bloc/bread_crumbs/bread_crumbs_state.dart';
+import 'package:front_end_flutter_tracker/data/project_titles.dart';
+import 'package:front_end_flutter_tracker/localization/app_localizations.dart';
+import 'package:front_end_flutter_tracker/presentation/home/widgets/home_side_pane.dart';
+import 'package:front_end_flutter_tracker/router.dart';
 import 'package:front_end_flutter_tracker/sl.dart';
 import 'package:front_end_flutter_tracker/styles/colors.dart';
 import 'package:front_end_flutter_tracker/styles/typography.dart';
 
+typedef BreadCrumb = ({String label, String path});
+
+/// Crumbs for a location: the section, then a project if one is open.
+List<BreadCrumb> breadCrumbsFor(String location, AppLocalizations l10n, Map<String, String> projectTitles) {
+  final segments = Uri.parse(location).pathSegments;
+  final section = AppSection.values.where((s) => s.path == '/${segments.firstOrNull}').firstOrNull;
+  if (section == null) {
+    return const [];
+  }
+  return [
+    (label: section.label(l10n), path: section.path),
+    if (section == AppSection.dashboard && segments.length >= 3 && segments[1] == 'projects')
+      (label: projectTitles[segments[2]] ?? l10n.project, path: AppRoutes.project(segments[2])),
+  ];
+}
+
 class BreadCrumbsWidget extends StatelessWidget {
+  const BreadCrumbsWidget({required this.location, super.key});
 
-  final String? dividerSymbol;
-  final double? fixedLeftPadding;
-  final bool previousBreadsColored;
-
-  const BreadCrumbsWidget({
-    super.key, 
-    this.dividerSymbol,
-    this.previousBreadsColored = false,
-    this.fixedLeftPadding,
-  });
+  final String location;
 
   @override
   Widget build(BuildContext context) {
-
-    void crumbNavigator(int timesToPop) {
-      for (var i = 1; i < timesToPop; i++) {
-        context.pop();
-      }
-    }
-
-    return BlocBuilder<BreadCrumbsCubit, BreadCrumbsState>(
-      bloc: context.read<BreadCrumbsCubit>(),
-      builder: (context, state) {
-        return state.breadCrumbs.isNotEmpty
-            ? Padding(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 24, 
-                  vertical: 16,
-                ),
-                child: BreadCrumb.builder(
-                  divider: dividerSymbol != null
-                      ? Padding(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 10,
-                          ),
-                          child: Text(
-                            dividerSymbol!,
-                            style: AppTypography.bodySmall(),
-                          ),
-                        )
-                      : Image.asset(
-                          'packages/portals/assets/png/bread_crumbs_divider.png',
-                          height: 24,
-                          width: 24,
-                        ),
-                  itemCount: state.breadCrumbs.length,
-                  builder: (index) {
-                    final isColored =
-                        index != state.breadCrumbs.length - 1 && previousBreadsColored;
-                    return BreadCrumbItem(
-                      content: InkWell(
-                        splashColor: Colors.transparent,
-                        highlightColor: Colors.transparent,
-                        onTap: () => crumbNavigator(
-                          state.breadCrumbs.length - index,
-                        ),
-                        hoverColor: Colors.transparent,
-                        child: Text(
-                          state.breadCrumbs[index].localizedName.toCapitalized(),
-                          style: AppTypography.bodySmall(
-                            color: isColored 
-                              ? DependencyInjectionManager.sl<IAppColorScheme>().mono003 
-                              : DependencyInjectionManager.sl<IAppColorScheme>().mono001,
-                          ),
-                        ),
-                      ),
-                    );
-                  },
-                ),
-              )
-            : const SizedBox(height: 32);
+    final colors = DependencyInjectionManager.sl<IAppColorScheme>();
+    return ValueListenableBuilder(
+      valueListenable: DependencyInjectionManager.sl<ProjectTitles>(),
+      builder: (context, titles, _) {
+        final crumbs = breadCrumbsFor(location, AppLocalizations.of(context)!, titles);
+        return Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 24),
+          child: Row(
+            children: [
+              for (final (index, crumb) in crumbs.indexed) ...[
+                if (index > 0)
+                  Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 8),
+                    child: Text('/', style: AppTypography.bodySmall(color: colors.mono005)),
+                  ),
+                if (index == crumbs.length - 1)
+                  Text(crumb.label, style: AppTypography.bodySmall(color: colors.mono001))
+                else
+                  InkWell(
+                    onTap: () => context.go(crumb.path),
+                    child: Text(crumb.label, style: AppTypography.bodySmall(color: colors.mono005)),
+                  ),
+              ],
+            ],
+          ),
+        );
       },
     );
   }
-}
-
-extension StringCasingExtension on String {
-  String toCapitalized() =>
-      length > 0 ? '${this[0].toUpperCase()}${substring(1).toLowerCase()}' : '';
-  String toTitleCase() =>
-      replaceAll(RegExp(' +'), ' ').split(' ').map((str) => str.toCapitalized()).join(' ');
 }

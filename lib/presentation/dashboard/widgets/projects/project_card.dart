@@ -2,98 +2,62 @@ import 'package:flutter/material.dart';
 
 import 'package:avatar_stack/avatar_stack.dart';
 import 'package:avatar_stack/positions.dart';
-import 'package:flutter_svg/svg.dart';
+import 'package:go_router/go_router.dart';
+import 'package:task_tracker_shared/task_tracker_shared.dart';
 
-import 'package:front_end_flutter_tracker/model/project_model.dart';
+import 'package:front_end_flutter_tracker/presentation/reusable_widgets.dart/user_avatar.dart';
+import 'package:front_end_flutter_tracker/router.dart';
 import 'package:front_end_flutter_tracker/sl.dart';
 import 'package:front_end_flutter_tracker/styles/colors.dart';
 import 'package:front_end_flutter_tracker/styles/typography.dart';
 
 class ProjectCard extends StatelessWidget {
+  const ProjectCard({required this.project, super.key});
 
-  final ProjectModel project;
-  final bool isFirst;
-  final bool isLast;
+  static const height = 168.0;
+  static const width = 347.0;
 
-  const ProjectCard({
-    super.key,
-    required this.project,
-    required this.isFirst,
-    required this.isLast,
-  });
+  final Project project;
 
   @override
   Widget build(BuildContext context) {
-    final settings = RestrictedPositions(
-      maxCoverage: 0.7,
-      minCoverage: 0.1,
-      align: StackAlign.left,
-    );
-    return Padding(
-      padding: EdgeInsets.only(
-        left: isFirst ? 24 : 8,
-        right: isLast ? 24 : 8
-      ),
-      child: SizedBox(
-        width: 347,
-        height: 168,
-        child: DecoratedBox(
-          decoration: BoxDecoration(
-            border: Border.all(
-              width: 0.83,
-              color: DependencyInjectionManager.sl<IAppColorScheme>().mono0011,
+    final colors = DependencyInjectionManager.sl<IAppColorScheme>();
+    const radius = BorderRadius.all(Radius.circular(12));
+    return SizedBox(
+      width: width,
+      height: height,
+      child: Material(
+        type: MaterialType.transparency,
+        child: InkWell(
+          borderRadius: radius,
+          onTap: () => context.go(AppRoutes.project(project.id)),
+          child: Ink(
+            decoration: BoxDecoration(
+              border: Border.all(width: 0.83, color: colors.mono0011),
+              borderRadius: radius,
             ),
-            borderRadius: const BorderRadius.all(Radius.circular(12)),
-          ),
-          child: Padding(
             padding: const EdgeInsets.all(16),
             child: Column(
-              mainAxisSize: MainAxisSize.min,
-              mainAxisAlignment: MainAxisAlignment.start,
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(
-                  project.name,
-                  style: AppTypography.titleMedium(),
-                ),
+                Text(project.name, style: AppTypography.titleMedium(), maxLines: 1, overflow: TextOverflow.ellipsis),
+                const SizedBox(height: 4),
                 Text(
                   project.description,
-                  style: AppTypography.bodySmall(
-                    color: DependencyInjectionManager.sl<IAppColorScheme>().mono005,
-                  ),
+                  style: AppTypography.bodySmall(color: colors.mono005),
+                  maxLines: 3,
+                  overflow: TextOverflow.ellipsis,
                 ),
-                if(project.teamMembers.isNotEmpty)...[
-                  const Spacer(),
+                const Spacer(),
+                if (project.teamMembers.isNotEmpty)
                   SizedBox(
                     height: 36,
                     child: WidgetStack(
-                      positions: settings,
-                      buildInfoWidget: (surplus) {
-                        return Center(
-                            child: Text(
-                          '+$surplus',
-                          style: Theme.of(context).textTheme.bodyMedium,
-                        ));
-                      },
-                      stackedWidgets: project.teamMembers.map(
-                        (item) => CircleAvatar(
-                          backgroundColor: DependencyInjectionManager.sl<IAppColorScheme>().mono0012,
-                          child: Image.network(
-                            item.avatar ?? '',
-                            fit: BoxFit.cover,
-                            width: 36,
-                            height: 36,
-                            errorBuilder: (context, error, stackTrace) => SvgPicture.asset(
-                              'assets/svg/user-fill.svg',
-                              height: 16,
-                              width: 16,
-                            ),
-                          ),
-                        ),
-                      ).toList(),
+                      positions: RestrictedPositions(maxCoverage: 0.7, minCoverage: 0.1, align: StackAlign.left),
+                      buildInfoWidget: (surplus) => Center(child: Text('+$surplus', style: AppTypography.bodyMedium())),
+                      stackedWidgets: [for (final member in project.teamMembers) UserAvatar(user: member)],
                     ),
                   ),
-                ],
               ],
             ),
           ),
@@ -101,5 +65,4 @@ class ProjectCard extends StatelessWidget {
       ),
     );
   }
-
 }

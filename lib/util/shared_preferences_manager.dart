@@ -1,24 +1,17 @@
 import 'package:shared_preferences/shared_preferences.dart';
 
-class SharedPreferencesManager{
-  final SharedPreferences prefs;
-
+class SharedPreferencesManager {
   const SharedPreferencesManager({required this.prefs});
 
-  void setToken(String token){
-    prefs.setString(_PrefKeys.token, token);
-  }
+  final SharedPreferences prefs;
 
-  void removeToken(){
-    prefs.remove(_PrefKeys.token);
-  }
+  Future<void> setToken(String token) => prefs.setString(_PrefKeys.token, token);
 
-  String? getToken(){
-    return prefs.getString(_PrefKeys.token);
-  }
-  
+  Future<void> removeToken() => prefs.remove(_PrefKeys.token);
+
+  String? getToken() => prefs.getString(_PrefKeys.token);
 }
 
 class _PrefKeys {
-  static const String token = "token";
+  static const String token = 'token';
 }

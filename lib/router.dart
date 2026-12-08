@@ -1,61 +1,92 @@
-import 'package:flutter/material.dart';
-import 'package:front_end_flutter_tracker/presentation/dashboard/dashboard_screen.dart';
+import 'dart:async';
 
+import 'package:flutter/widgets.dart';
 import 'package:go_router/go_router.dart';
 
+import 'package:front_end_flutter_tracker/bloc/session/session_cubit.dart';
+import 'package:front_end_flutter_tracker/presentation/dashboard/dashboard_screen.dart';
 import 'package:front_end_flutter_tracker/presentation/home/home_screen.dart';
+import 'package:front_end_flutter_tracker/presentation/home/section_placeholder_screen.dart';
 import 'package:front_end_flutter_tracker/presentation/login/login_screen.dart';
-import 'package:front_end_flutter_tracker/sl.dart';
-import 'package:front_end_flutter_tracker/util/bread_crumbs/bread_crumbs_observer.dart';
-import 'package:front_end_flutter_tracker/util/shared_preferences_manager.dart';
+import 'package:front_end_flutter_tracker/presentation/project/project_screen.dart';
 
-class AppRouter {
+/// Sections of the side pane, in display order. Each one is a branch of the
+/// shell, so switching sections keeps each section's screen and scroll state.
+enum AppSection {
+  dashboard('/dashboard', 'assets/svg/squares-four-fill.svg'),
+  settings('/settings', 'assets/svg/gear-fine-fill.svg'),
+  cicd('/cicd', 'assets/svg/lego-fill.svg'),
+  modules('/modules', 'assets/svg/circles-three-fill.svg'),
+  documentation('/documentation', 'assets/svg/list-bullets-fill.svg');
 
-  static final GlobalKey<NavigatorState> _rootNavigatorKey = GlobalKey<NavigatorState>();
-  static final GlobalKey<NavigatorState> _shellNavigatorKey = GlobalKey<NavigatorState>();
+  const AppSection(this.path, this.icon);
 
-  static GoRouter router = GoRouter(
-    navigatorKey: AppRouter._rootNavigatorKey,
-    redirect:(context, state) async {
-      if(DependencyInjectionManager.sl<SharedPreferencesManager>().getToken()==null){
-        return AppRoutes.login;
-      }else if(state.fullPath == AppRoutes.login){
-        return AppRoutes.home;
-      }
-      return null;
-    },
-    initialLocation: AppRoutes.home,
-    routes: routes,
-  );
-
-  static final List<RouteBase> routes = [
-    GoRoute(
-      path: AppRoutes.login,
-      name: AppRoutes.login,
-      builder: (context, state) => const LoginScreen()
-    ),
-    ShellRoute(
-      navigatorKey: AppRouter._shellNavigatorKey,
-      observers: [BreadCrumbObserver()],
-      builder: (context, state, child) => HomeScreen(child: child),
-      routes: [
-        GoRoute(
-          path: AppRoutes.home,
-          name: AppRoutes.home,
-          builder: (context, state) => const DashboardScreen()
-        ),
-      ]
-    )
-
-  ];
-
+  final String path;
+  final String icon;
 }
 
-class AppRoutes {
+abstract final class AppRoutes {
+  static const login = '/login';
+  static const dashboard = '/dashboard';
 
-  static const String login = "/login";
-  static const String signUp = "/signUp";
+  static String project(String id) => '$dashboard/projects/$id';
+}
 
-  static const String home = '/home';
+abstract final class AppRouter {
+  static GoRouter create(SessionCubit session) => GoRouter(
+        initialLocation: AppRoutes.dashboard,
+        refreshListenable: _SignedInListenable(session),
+        redirect: (context, state) {
+          final atLogin = state.matchedLocation == AppRoutes.login;
+          if (!session.state.hasToken) {
+            return atLogin ? null : AppRoutes.login;
+          }
+          return atLogin ? AppRoutes.dashboard : null;
+        },
+        routes: [
+          GoRoute(path: '/', redirect: (_, __) => AppRoutes.dashboard),
+          GoRoute(path: '/home', redirect: (_, __) => AppRoutes.dashboard),
+          GoRoute(path: AppRoutes.login, builder: (context, state) => const LoginScreen()),
+          StatefulShellRoute.indexedStack(
+            builder: (context, state, shell) => HomeScreen(shell: shell, location: state.uri.path),
+            branches: [
+              for (final section in AppSection.values)
+                StatefulShellBranch(routes: [
+                  GoRoute(
+                    path: section.path,
+                    builder: (context, state) => section == AppSection.dashboard
+                        ? const DashboardScreen()
+                        : SectionPlaceholderScreen(section: section),
+                    routes: [
+                      if (section == AppSection.dashboard)
+                        GoRoute(
+                          path: 'projects/:id',
+                          builder: (context, state) {
+                            final id = state.pathParameters['id']!;
+                            return ProjectScreen(key: ValueKey(id), projectId: id);
+                          },
+                        ),
+                    ],
+                  ),
+                ]),
+            ],
+          ),
+        ],
+      );
+}
 
+/// Notifies the router only when the user signs in or out, not on every
+/// profile reload.
+class _SignedInListenable extends ChangeNotifier {
+  _SignedInListenable(SessionCubit session) {
+    _subscription = session.stream.map((state) => state.hasToken).distinct().listen((_) => notifyListeners());
+  }
+
+  late final StreamSubscription<bool> _subscription;
+
+  @override
+  void dispose() {
+    _subscription.cancel();
+    super.dispose();
+  }
 }

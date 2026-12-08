@@ -7,6 +7,7 @@ import 'package:front_end_flutter_tracker/data/data_events.dart';
 import 'package:front_end_flutter_tracker/data/project_titles.dart';
 import 'package:front_end_flutter_tracker/data/repository/activity/activity_repository.dart';
 import 'package:front_end_flutter_tracker/data/repository/auth/auth_repository_interface.dart';
+import 'package:front_end_flutter_tracker/data/repository/comments/comment_repository.dart';
 import 'package:front_end_flutter_tracker/data/repository/dashboard/dashboard_repository_interface.dart';
 import 'package:front_end_flutter_tracker/data/repository/session/session_repository.dart';
 import 'package:front_end_flutter_tracker/data/repository/tasks/task_repository.dart';
@@ -168,6 +169,48 @@ class FakeTaskRepository implements ITaskRepository {
     tasks.add(task('t${tasks.length + 1}', name: request.name, status: request.status, projectId: request.projectId));
     events?.add(TaskCreated(projectId: request.projectId));
     return const ApiSuccess(ApiMessage(result: 'Created', statusCode: 200));
+  }
+}
+
+Comment comment(String id, {String text = 'Looks good', User? author = admin, String taskId = 't1'}) =>
+    Comment(id: id, taskId: taskId, text: text, createdAt: '2026-12-07T10:00:00Z', author: author);
+
+class FakeCommentRepository implements ICommentRepository {
+  FakeCommentRepository({this.events});
+
+  final DataEvents? events;
+  List<Comment> items = [];
+  ApiMessage? error;
+  final added = <String>[];
+
+  @override
+  Future<ApiResult<List<Comment>>> getComments(String taskId) async {
+    await null;
+    return ApiSuccess(items.where((c) => c.taskId == taskId).toList());
+  }
+
+  @override
+  Future<ApiResult<Comment>> addComment(Task task, String text) async {
+    await null;
+    if (error case final error?) {
+      return ApiFailure(error);
+    }
+    added.add(text);
+    final created = comment('c${items.length + 1}', text: text, taskId: task.id);
+    items.add(created);
+    events?.add(CommentsChanged(taskId: task.id, projectId: task.projectId));
+    return ApiSuccess(created);
+  }
+
+  @override
+  Future<ApiResult<ApiMessage>> deleteComment(Task task, Comment comment) async {
+    await null;
+    if (error case final error?) {
+      return ApiFailure(error);
+    }
+    items.removeWhere((c) => c.id == comment.id);
+    events?.add(CommentsChanged(taskId: task.id, projectId: task.projectId));
+    return const ApiSuccess(ApiMessage(result: 'Deleted', statusCode: 200));
   }
 }
 

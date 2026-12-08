@@ -87,5 +87,11 @@
     "task_deleted": "Aufgabe wurde gelöscht",
     "no_description": "Keine Beschreibung",
     "linked_tasks": "Verknüpfte Aufgaben",
-    "updated_at": "Aktualisiert am"
+    "updated_at": "Aktualisiert am",
+    "comments": "Kommentare",
+    "no_comments": "Noch keine Kommentare",
+    "write_comment": "Kommentar schreiben",
+    "send": "Senden",
+    "delete_comment": "Kommentar löschen",
+    "delete_comment_confirm": "Diesen Kommentar löschen? Dies kann nicht rückgängig gemacht werden."
 }

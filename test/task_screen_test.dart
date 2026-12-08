@@ -9,10 +9,12 @@ import 'package:front_end_flutter_tracker/bloc/session/session_cubit.dart';
 import 'package:front_end_flutter_tracker/data/data_events.dart';
 import 'package:front_end_flutter_tracker/data/project_titles.dart';
 import 'package:front_end_flutter_tracker/data/repository/activity/activity_repository.dart';
+import 'package:front_end_flutter_tracker/data/repository/comments/comment_repository.dart';
 import 'package:front_end_flutter_tracker/data/repository/dashboard/dashboard_repository_interface.dart';
 import 'package:front_end_flutter_tracker/data/repository/tasks/task_repository.dart';
 import 'package:front_end_flutter_tracker/data/task_titles.dart';
 import 'package:front_end_flutter_tracker/localization/app_localizations.dart';
+import 'package:front_end_flutter_tracker/presentation/components/app_button.dart';
 import 'package:front_end_flutter_tracker/presentation/project/project_screen.dart';
 import 'package:front_end_flutter_tracker/presentation/tasks/task_screen.dart';
 import 'package:front_end_flutter_tracker/router.dart';
@@ -26,6 +28,7 @@ const bob = User(id: 'u2', email: 'bob@pirato.dev', fullName: 'Bob', roleId: 'r2
 const viewer = Role(id: 'r1', name: 'viewer', permissions: {Permission.canGetTasks, Permission.canGetProjects});
 
 late FakeTaskRepository tasks;
+late FakeCommentRepository comments;
 
 Future<SessionCubit> _setUp({Role role = adminRole}) async {
   final sl = DependencyInjectionManager.sl;
@@ -51,6 +54,7 @@ Future<SessionCubit> _setUp({Role role = adminRole}) async {
         const Project(id: 'p1', name: 'Alpha', description: '', createdAt: '', updatedAt: '', teamMembers: [bob]),
       ])
     ..registerSingleton<ITaskRepository>(tasks)
+    ..registerSingleton<ICommentRepository>(comments = FakeCommentRepository(events: events))
     ..registerSingleton<IActivityRepository>(FakeActivityRepository());
   return session;
 }
@@ -186,6 +190,69 @@ void main() {
     await tester.tap(find.text('New'));
     await tester.pumpAndSettle();
     expect(find.text('In progress'), findsNothing, reason: 'the status is a chip, not a menu');
+  });
+
+  group('comments', () {
+    testWidgets('lists comments and adds one', (tester) async {
+      final session = await _setUp();
+      comments.items = [comment('c1', text: 'First!', author: bob)];
+      await tester.pumpWidget(_app(session, AppRoutes.task('p1', 't1')));
+      await tester.pumpAndSettle();
+      expect(find.text('${l10n.comments} (1)'), findsOneWidget);
+      expect(find.text('First!'), findsOneWidget);
+
+      final send = find.widgetWithText(AppButton, l10n.send);
+      expect(tester.widget<AppButton>(send).onPressed, isNull, reason: 'nothing to send yet');
+      await tester.enterText(find.widgetWithText(TextField, l10n.write_comment), '  On it  ');
+      await tester.pump();
+      await tester.tap(send);
+      await tester.pumpAndSettle();
+      expect(comments.added, ['On it']);
+      expect(find.text('On it'), findsOneWidget);
+      expect(find.text('${l10n.comments} (2)'), findsOneWidget);
+      expect(find.widgetWithText(TextField, l10n.write_comment), findsOneWidget, reason: 'the input is cleared');
+    });
+
+    testWidgets('keeps the text when adding fails', (tester) async {
+      final session = await _setUp();
+      await tester.pumpWidget(_app(session, AppRoutes.task('p1', 't1')));
+      await tester.pumpAndSettle();
+      expect(find.text(l10n.no_comments), findsOneWidget);
+
+      comments.error = failure;
+      await tester.enterText(find.widgetWithText(TextField, l10n.write_comment), 'Hello');
+      await tester.pump();
+      await tester.tap(find.widgetWithText(AppButton, l10n.send));
+      await tester.pumpAndSettle();
+      expect(find.text(failure.result), findsOneWidget);
+      expect(find.widgetWithText(TextField, 'Hello'), findsOneWidget);
+      await tester.pump(const Duration(seconds: 4));
+    });
+
+    testWidgets('admins delete any comment after confirmation', (tester) async {
+      final session = await _setUp();
+      comments.items = [comment('c1', text: 'Remove me', author: bob)];
+      await tester.pumpWidget(_app(session, AppRoutes.task('p1', 't1')));
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.byTooltip(l10n.delete_comment));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text(l10n.delete));
+      await tester.pumpAndSettle();
+      expect(comments.items, isEmpty);
+      expect(find.text('Remove me'), findsNothing);
+      expect(find.text(l10n.no_comments), findsOneWidget);
+    });
+
+    testWidgets('other users delete only their own comments', (tester) async {
+      final session = await _setUp(role: viewer);
+      comments.items = [comment('c1', text: 'Mine'), comment('c2', text: 'Not mine', author: bob)];
+      await tester.pumpWidget(_app(session, AppRoutes.task('p1', 't1')));
+      await tester.pumpAndSettle();
+      expect(find.byTooltip(l10n.delete_comment), findsOneWidget);
+      final tile = find.ancestor(of: find.text('Mine'), matching: find.byType(Row)).first;
+      expect(find.descendant(of: tile, matching: find.byTooltip(l10n.delete_comment)), findsOneWidget);
+    });
   });
 
   testWidgets('an unknown task shows the error', (tester) async {

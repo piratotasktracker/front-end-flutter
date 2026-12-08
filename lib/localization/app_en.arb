@@ -168,5 +168,11 @@
     "task_deleted": "Task has been deleted",
     "no_description": "No description",
     "linked_tasks": "Linked tasks",
-    "updated_at": "Updated at"
+    "updated_at": "Updated at",
+    "comments": "Comments",
+    "no_comments": "No comments yet",
+    "write_comment": "Write a comment",
+    "send": "Send",
+    "delete_comment": "Delete comment",
+    "delete_comment_confirm": "Delete this comment? This cannot be undone."
 }

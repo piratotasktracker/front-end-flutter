@@ -23,6 +23,7 @@ import 'package:front_end_flutter_tracker/presentation/components/app_toast.dart
 import 'package:front_end_flutter_tracker/presentation/dashboard/dashboard_screen.dart';
 import 'package:front_end_flutter_tracker/presentation/reusable_widgets.dart/load_state_builder.dart';
 import 'package:front_end_flutter_tracker/presentation/reusable_widgets.dart/user_avatar.dart';
+import 'package:front_end_flutter_tracker/presentation/tasks/task_comments.dart';
 import 'package:front_end_flutter_tracker/presentation/tasks/task_form_dialog.dart';
 import 'package:front_end_flutter_tracker/presentation/tasks/task_request.dart';
 import 'package:front_end_flutter_tracker/presentation/tasks/task_status_chip.dart';
@@ -236,6 +237,8 @@ class _TaskDetails extends StatelessWidget {
               ),
             ),
         ],
+        const SizedBox(height: 32),
+        TaskComments(key: ValueKey(task.id), task: task),
       ],
     );
   }
